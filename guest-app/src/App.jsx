@@ -1101,7 +1101,7 @@ function OrderRow({
           {reorderDone && (
             <div className="banner banner--ok">
               {reorderQueuePos > 0
-                ? `«${order.song_title}» — ваш номер в очереди: ${reorderQueuePos}.`
+                ? `«${order.song_title}» — заказ принят, ожидайте свою очередь.`
                 : `«${order.song_title}» — заказ отправлен ✅`}
             </div>
           )}
@@ -1427,7 +1427,7 @@ function FavoritesPanel({ token, services, onOrdered, orderingDisabled, embedded
       const created = await api.reorderFavorite(token, favoriteId, Number(serviceId), toneValue);
       const pos = created?.queue_position ?? 0;
       const title = favorites.find((x) => x.id === favoriteId)?.song_title || "Песня";
-      setOrderMessage(pos > 0 ? `«${title}» — ваш номер в очереди: ${pos}.` : `«${title}» — заказ отправлен ✅`);
+      setOrderMessage(`«${title}» — заказ принят, ожидайте свою очередь ✅`);
       setServiceSelections((prev) => {
         const next = { ...prev };
         delete next[favoriteId];
@@ -5026,7 +5026,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
           <div style={ORDER_OK_OVERLAY} />
           <section role="alert" style={ORDER_OK_BOX}>
             <p style={{ margin: 0 }}>
-              ✅ {submitOk > 0 ? `Заказ отправлен! Ваш номер в очереди: ${submitOk}.` : "Заказ отправлен!"}
+              ✅ Заказ принят. Ожидайте свою очередь.
             </p>
             <button type="button" style={ORDER_OK_BTN} onClick={() => setSubmitOk(null)}>ОК</button>
           </section>
