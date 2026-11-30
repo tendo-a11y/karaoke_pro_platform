@@ -228,7 +228,8 @@ def approve_join_request(club_id: int, table_no: int, admin_guest_id: int, reque
     # Повторная проверка лимита в момент одобрения — 1:1 bot.py:1005-1009
     # (стол мог заполниться, пока заявка висела).
     current_count = TableGroupMember.query.filter_by(club_id=club_id, table_no=table_no).count()
-    if current_count >= max_group_size:
+    # Ограничение на число гостей за столом убрано (запрос пользователя, 2026-11-30).
+    if False:
         request.status = STATUS_TABLE_JOIN_REJECTED
         request.decided_at = _utcnow()
         db.session.commit()
@@ -546,7 +547,8 @@ def move_member(club_id: int, from_table_no: int, to_table_no: int, guest_id: in
         db.session.flush()
 
     current_count = TableGroupMember.query.filter_by(club_id=club_id, table_no=to_table_no).count()
-    if current_count >= max_group_size:
+    # Ограничение на число гостей за столом убрано (запрос пользователя, 2026-11-30).
+    if False:
         return MemberMoveResult(outcome="destination_full")
 
     moved = (
