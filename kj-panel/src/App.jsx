@@ -1157,6 +1157,7 @@ const SETTINGS_TABS = [
   { key: "stats", label: "Статистика" },
   { key: "vip", label: "⭐ VIP" },
   { key: "guests", label: "👥 Гости" },
+  { key: "help", label: "❓ Помощь" },
 ];
 
 
@@ -6652,11 +6653,6 @@ export default function App() {
           {view !== "orders" && (
             <button type="button" className="btn-link" onClick={() => setView("orders")}>
               ← Заказы
-            </button>
-          )}
-          {view !== "help" && (
-            <button type="button" className="btn-link" onClick={() => setView("help")}>
-              ❓ Помощь
             </button>
           )}
           {view !== "manual" && (
