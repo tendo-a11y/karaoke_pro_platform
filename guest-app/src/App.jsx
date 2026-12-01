@@ -739,6 +739,12 @@ const SONG_LIST_SORTS = {
   ],
 };
 
+// ДОБАВЛЕНО (2026-12-01): длинные названия в списках сокращаем на экране; в заказ уходит полное название.
+function shortSongText(text, max = 40) {
+  const s = String(text || "");
+  return s.length > max ? s.slice(0, max).trimEnd() + "…" : s;
+}
+
 function SongListRow({ song, services, onChoose }) {
   // Строка песни как была; при нажатии «Заказать» (или на название) раскрываются кнопки
   // «Петь караоке» / «Слушать песню» в стиле «Избранного». Выбор сразу отправляет заказ (см. listOrder в App).
@@ -748,7 +754,7 @@ function SongListRow({ song, services, onChoose }) {
     <li className="song-lists__row">
       <div className="song-lists__line">
         <span className="song-lists__title" role="button" tabIndex={0} onClick={() => setOpen((v) => !v)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen((v) => !v); } }}>
-          {song.song_title}{song.artist ? " — " + song.artist : ""}
+          {shortSongText(song.song_title + (song.artist ? " — " + song.artist : ""))}
         </span>
         {typeof song.count === "number" && (
           <span className="song-lists__count">{song.count}</span>
