@@ -22,6 +22,14 @@ RECENT_MINUTES = 60
 NEW_SONGS_LIMIT = 30
 
 
+# ДОБАВЛЕНО (2026-12-01): служебные заказы «Скриншот, стол N» не попадают в списки песен.
+_PLACEHOLDER_RE = re.compile(r"^\s*Скриншот, стол \d+\s*$", re.IGNORECASE)
+
+
+def _is_placeholder(title) -> bool:
+    return bool(title and _PLACEHOLDER_RE.match(str(title)))
+
+
 def _norm_text(value) -> str:
     # Знаки препинания, регистр и ё/е не учитываются, чтобы одна и та же песня
     # не делилась на несколько строк (счётчик "Популярных" считался бы неверно).
@@ -106,7 +114,7 @@ def recent_hour(club_id: int, now=None) -> list[dict]:
     return [
         {"order_id": o.id, "song_title": o.song_title, "artist": o.artist, "played_at": o.playing_at.isoformat()}
         for o in rows
-        if o.id not in hidden
+        if o.id not in hidden and not _is_placeholder(o.song_title)
     ]
 
 
@@ -127,7 +135,7 @@ def popular(club_id: int, now=None) -> list[dict]:
     variants = {}
     for song_title, artist in rows:
         key = groups.key_for(song_title, artist)
-        if key is None or norm_key(song_title, artist) in hidden:
+        if key is None or _is_placeholder(song_title) or norm_key(song_title, artist) in hidden:
             continue
         counter[key] += 1
         variants.setdefault(key, Counter())[(song_title, artist)] += 1
