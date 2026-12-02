@@ -1286,6 +1286,15 @@ function ClearStatsControl({ onClear }) {
   );
 }
 
+// ДОБАВЛЕНО (2026-12-02, запрос пользователя): блоки статистики, которые клуб может выключить.
+const STATS_BLOCK_LABELS = {
+  evening: "Все чеки за вечер",
+  categories: "Песни по категориям",
+  compare: "Сравнение с прошлым периодом",
+  guests: "Гости",
+  vip: "VIP",
+};
+
 function StatsPanel({ token, clubId }) {
   const [period, setPeriod] = useState("today");
   const [from, setFrom] = useState(statsDay(0));
@@ -1296,6 +1305,18 @@ function StatsPanel({ token, clubId }) {
   const [reloadKey, setReloadKey] = useState(0);
   // Все чеки клуба за текущие сутки клуба (2026-10-13).
   const [evening, setEvening] = useState(null);
+  // ДОБАВЛЕНО (2026-12-02): какие блоки показывать клубу (настройка на весь клуб). Пока не загрузилось — показываем всё.
+  const [statsBlocks, setStatsBlocks] = useState(null);
+  useEffect(() => {
+    api.getStatsSettings(token, clubId).then((r) => setStatsBlocks(r.blocks)).catch(() => {});
+  }, [token, clubId]);
+  const showBlock = (key) => !statsBlocks || statsBlocks.includes(key);
+  function toggleStatsBlock(key) {
+    const base = statsBlocks || Object.keys(STATS_BLOCK_LABELS);
+    const next = base.includes(key) ? base.filter((x) => x !== key) : [...base, key];
+    setStatsBlocks(next);
+    api.setStatsSettings(token, clubId, next).catch(() => {});
+  }
   useEffect(() => {
     api.getEveningReceipts(token, clubId).then(setEvening).catch(() => setEvening(null));
   }, [token, clubId, reloadKey]);
@@ -1333,6 +1354,13 @@ function StatsPanel({ token, clubId }) {
     <main className="app-main stats-panel">
       <section>
         <h2>Статистика клуба</h2>
+        <div className="guest-type-filters">
+          {Object.keys(STATS_BLOCK_LABELS).map((key) => (
+            <label key={key} className="stats-date">
+              <input type="checkbox" checked={showBlock(key)} onChange={() => toggleStatsBlock(key)} /> {STATS_BLOCK_LABELS[key]}
+            </label>
+          ))}
+        </div>
         <ClearStatsControl
           onClear={async (period) => {
             await api.clearClubStats(token, clubId, period);
@@ -1365,7 +1393,7 @@ function StatsPanel({ token, clubId }) {
         {loading && !data && <p className="empty-hint">Загрузка…</p>}
       </section>
 
-      <section>
+      <section style={showBlock("evening") ? undefined : { display: "none" }}>
         <h2>Все чеки за вечер</h2>
         {!evening && <p className="empty-hint">Загрузка…</p>}
         {evening && evening.categories.length === 0 && <p className="empty-hint">За этот вечер чеков нет.</p>}
@@ -1431,7 +1459,7 @@ function StatsPanel({ token, clubId }) {
 
       {data && (
         <>
-          <section>
+          <section style={showBlock("compare") ? undefined : { display: "none" }}>
             <h2>Сравнение с прошлым периодом</h2>
             <p className="empty-hint">Прошлый период: {cmp.previous_from} — {cmp.previous_to}</p>
             <StatsTable
@@ -1444,7 +1472,7 @@ function StatsPanel({ token, clubId }) {
             />
           </section>
 
-          <section>
+          <section style={showBlock("guests") ? undefined : { display: "none" }}>
             <h2>Гости</h2>
             <StatsTiles
               items={[
@@ -1478,7 +1506,7 @@ function StatsPanel({ token, clubId }) {
             />
           </section>
 
-          <section>
+          <section style={showBlock("vip") ? undefined : { display: "none" }}>
             <h2>VIP</h2>
             <StatsTiles
               items={[
@@ -1492,7 +1520,7 @@ function StatsPanel({ token, clubId }) {
             />
           </section>
 
-          <section>
+          <section style={showBlock("categories") ? undefined : { display: "none" }}>
             <h2>Песни по категориям</h2>
             <StatsTable
               head={["Категория", "Песен", "Сумма"]}
