@@ -210,6 +210,10 @@ export const api = {
     params.set("tz", String(-new Date().getTimezoneOffset()));
     return request(`/api/kj/stats/${clubId}?${params.toString()}`, { token });
   },
+  // ДОБАВЛЕНО (2026-12-02): блоки статистики, которые показывает клуб.
+  getStatsSettings: (token, clubId) => request(`/api/kj/stats-settings/${clubId}`, { token }),
+  setStatsSettings: (token, clubId, blocks) =>
+    request(`/api/kj/stats-settings/${clubId}`, { method: "PUT", token, body: { blocks } }),
   getSongListsAdmin: (token) => request("/api/kj/song-lists", { token }),
   hideSongListItem: (token, body) => request("/api/kj/song-lists/hide", { method: "POST", token, body }),
   unhideSongListItem: (token, id) => request(`/api/kj/song-lists/unhide/${id}`, { method: "POST", token }),
