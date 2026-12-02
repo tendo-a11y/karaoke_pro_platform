@@ -522,6 +522,52 @@ def put_standard_messages(club_id):
     return api_ok(cleaned)
 
 
+# ДОБАВЛЕНО (2026-12-02, запрос пользователя): какие блоки статистики показывать клубу.
+# Хранится по клубу целиком (JSON-список ключей). Пока KJ ничего не выключил — показываем всё.
+STATS_BLOCK_KEYS = ["evening", "categories", "compare", "guests", "vip"]
+
+
+def _read_stats_blocks(club):
+    raw = club.stats_blocks if club else None
+    if raw is None:
+        return list(STATS_BLOCK_KEYS)
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        return list(STATS_BLOCK_KEYS)
+    if not isinstance(data, list):
+        return list(STATS_BLOCK_KEYS)
+    return [x for x in data if x in STATS_BLOCK_KEYS]
+
+
+@bp.get('/stats-settings/<int:club_id>')
+@require_kj
+def get_stats_settings(club_id):
+    denied = _ensure_own_club(club_id)
+    if denied:
+        return denied
+    return api_ok({"blocks": _read_stats_blocks(db.session.get(Club, club_id)), "all": STATS_BLOCK_KEYS})
+
+
+@bp.put('/stats-settings/<int:club_id>')
+@require_kj
+def put_stats_settings(club_id):
+    denied = _ensure_own_club(club_id)
+    if denied:
+        return denied
+    payload = request.get_json(silent=True) or {}
+    items = payload.get('blocks')
+    if not isinstance(items, list) or any(x not in STATS_BLOCK_KEYS for x in items):
+        return api_error(400, 'VALIDATION_ERROR', 'blocks должен быть списком известных блоков')
+    club = db.session.get(Club, club_id)
+    if club is None:
+        return api_error(404, 'NOT_FOUND', 'Клуб не найден')
+    cleaned = [k for k in STATS_BLOCK_KEYS if k in items]
+    club.stats_blocks = json.dumps(cleaned)
+    db.session.commit()
+    return api_ok({"blocks": cleaned, "all": STATS_BLOCK_KEYS})
+
+
 @bp.get("/chat/<int:club_id>")
 @require_kj
 def list_chat(club_id):
