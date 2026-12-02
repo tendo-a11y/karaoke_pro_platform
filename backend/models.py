@@ -133,6 +133,8 @@ class Club(db.Model):
     crazy_after_queue = db.Column(db.Integer, nullable=True)
     # Дежурные сообщения KJ гостям: JSON-список фраз.
     standard_messages = db.Column(db.Text, nullable=True)
+    # ДОБАВЛЕНО (2026-12-02, запрос пользователя): какие блоки статистики показывать клубу (JSON-список ключей).
+    stats_blocks = db.Column(db.Text, nullable=True)
 
     # ДОБАВЛЕНО (2026-10-04, запрос пользователя "бот и приложение — два
     # отдельных инструмента, что в боте то и в приложении"): перенос
