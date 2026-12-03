@@ -2282,11 +2282,16 @@ function StandardMessagesPanel({ token, clubId }) {
   }
 
   async function saveEdit() {
+    // ДОБАВЛЕНО (2026-12-03): фраза, которая набрана, но не добавлена кнопкой, тоже сохраняется.
+    const pending = newText.trim();
+    const toSave = pending && !draftList.includes(pending) ? [...draftList, pending] : draftList;
     setBusy(true);
     setError(null);
     try {
-      const saved = await api.saveStandardMessages(token, clubId, draftList);
+      const saved = await api.saveStandardMessages(token, clubId, toSave);
       setMessages(Array.isArray(saved) ? saved : []);
+      setDraftList(Array.isArray(saved) ? saved : []);
+      setNewText("");
       setEditing(false);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : String(err));
@@ -2326,6 +2331,7 @@ function StandardMessagesPanel({ token, clubId }) {
               placeholder="Новая фраза…"
               value={newText}
               onChange={(e) => setNewText(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addDraft(); } }}
             />
             <button type="button" className="btn chat-reply-send" disabled={!newText.trim()} onClick={addDraft}>
               Добавить
