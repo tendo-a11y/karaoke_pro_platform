@@ -1014,7 +1014,7 @@ function OrderRow({
   const pendingRequest = order.pending_change_request;
   return (
     <li className={`order-row status-${order.status}${reorder && reorderPickedId === order.id ? " row-pick-keep" : ""}`}>
-      <div className="order-row__song">🎵 {order.song_title}</div>
+      <div className="order-row__song">🎵 {shortSongText(order.song_title)}</div>
       {order.artist && <div className="order-row__artist">🎤 {order.artist}</div>}
       {order.guest_label && <div className="order-row__artist">👤 {order.guest_label}{order.is_mine ? " (вы)" : ""}</div>}
       {order.tone ? (
@@ -1107,8 +1107,8 @@ function OrderRow({
           {reorderDone && (
             <div className="banner banner--ok">
               {reorderQueuePos > 0
-                ? `«${order.song_title}» — заказ принят, ожидайте свою очередь.`
-                : `«${order.song_title}» — заказ отправлен ✅`}
+                ? `«${shortSongText(order.song_title)}» — заказ принят, ожидайте свою очередь.`
+                : `«${shortSongText(order.song_title)}» — заказ отправлен ✅`}
             </div>
           )}
         </>
@@ -1507,7 +1507,7 @@ function FavoritesPanel({ token, services, onOrdered, orderingDisabled, embedded
                   checked={!!checkedFav[f.id]}
                   onChange={(e) => setCheckedFav((prev) => ({ ...prev, [f.id]: e.target.checked }))}
                 />
-                <span>🎵 {f.song_title}</span>
+                <span>🎵 {shortSongText(f.song_title)}</span>
                 <button type="button" className="link-btn" style={{ marginLeft: "auto" }} onClick={() => toggleOpenFav(f.id)}>
                   {openFavIds.includes(f.id) ? "Свернуть" : "Заказать"}
                 </button>
@@ -4097,8 +4097,8 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
       if (text && index === 2) return;
       text =
         index === 2
-          ? `🎤 Приготовьтесь! До вашей песни «${item.song_title}» осталось 2 песни.`
-          : `🎤 Вы следующий! Ваша песня «${item.song_title}» — сразу после этой.`;
+          ? `🎤 Приготовьтесь! До вашей песни «${shortSongText(item.song_title)}» осталось 2 песни.`
+          : `🎤 Вы следующий! Ваша песня «${shortSongText(item.song_title)}» — сразу после этой.`;
     });
     if (!text) return;
     setTurnToast(text);
@@ -4357,7 +4357,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
       <div className="msg-popup">
         <div className="msg-popup__title">🎚️ Смена категории</div>
         <div className="msg-popup__text">
-          {`Ведущий изменил категорию песни „${pendingCategoryOrder.song_title}“ на „${pendingCategoryName}“`}
+          {`Ведущий изменил категорию песни „${shortSongText(pendingCategoryOrder.song_title)}“ на „${pendingCategoryName}“`}
         </div>
         {pendingCategoryPrice && <div className="msg-popup__text">{pendingCategoryPrice}</div>}
         {categoryLeftSec !== null && (
@@ -4917,7 +4917,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
       {listOrder && listOrder.step === "confirm" ? (
         <div className="link-confirm-overlay msg-popup-overlay" role="alertdialog" aria-modal="true">
           <div className="link-confirm-plate">
-            <p>{listOrder.song.artist ? <b>{listOrder.song.artist}</b> : null}{listOrder.song.artist ? " — " : ""}{listOrder.song.song_title}</p>
+            <p>{listOrder.song.artist ? <b>{listOrder.song.artist}</b> : null}{listOrder.song.artist ? " — " : ""}{shortSongText(listOrder.song.song_title)}</p>
             <p>Категория: <b>{listOrder.label}</b></p>
             <p>Цена {Number(listOrder.svc.price)} лей. Подтвердите заказ или отмените его.</p>
             <div className="link-confirm-buttons">
@@ -5603,7 +5603,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
                   style={item.category_color ? { borderLeft: "4px solid " + item.category_color } : undefined}>
                   {item.is_vip ? "👑 " : ""}
                   {item.is_crazy ? "🔥 " : ""}
-                  🎵 {item.song_title}{item.artist ? ` — ${item.artist}` : ""}
+                  🎵 {shortSongText(item.song_title)}{item.artist ? ` — ${item.artist}` : ""}
                   {item.is_crazy ? " — CRAZY 🔥" : ""}
                   {item.is_mine ? (
                     <span className="queue-item__mine-badge"> — {index + 1} в очереди · ваша песня</span>
@@ -5666,7 +5666,7 @@ function GuestPrecheck({ token }) {
                   {data.items.map((it) => (
                     <li key={it.order_id} className="precheck__item">
                       <span>
-                        {it.sung ? "✅" : "⏳"} {it.song_title}{it.artist ? ` — ${it.artist}` : ""}
+                        {it.sung ? "✅" : "⏳"} {shortSongText(it.song_title)}{it.artist ? ` — ${it.artist}` : ""}
                         <span className="empty-hint">
                           {" "}· {it.category}{it.paid ? " · оплачено с VIP" : ""}
                         </span>
