@@ -450,7 +450,7 @@ function QueueTable({ queue, token, clubId }) {
             >
               <span className="queue-row__position">{idx + 1}</span>
               <span className="queue-row__artist">{item.artist || "—"}</span>
-              <span className="queue-row__song">{item.song_title}</span>
+              <span className="queue-row__song">{shortSongText(item.song_title)}</span>
               {item.song_title && (
                 <button
                   type="button"
@@ -858,7 +858,7 @@ function ChangeRequestAlert({ token, clubId, socket }) {
   const tableText = alert.table_no ? ` (стол ${alert.table_no})` : "";
   const text =
     alert.kind === "replace"
-      ? `Гость просит заменить песню «${song}»${alert.new_song_title ? ` на «${alert.new_song_title}»` : ""}${tableText}`
+      ? `Гость просит заменить песню «${song}»${alert.new_song_title ? ` на «${shortSongText(alert.new_song_title)}»` : ""}${tableText}`
       : `Гость просит отменить песню «${song}»${tableText}`;
 
   return (
@@ -979,11 +979,11 @@ function OrderChangeRequestsPanel({ token, clubId, socket }) {
           <li key={r.id} className="vip-row">
             <span>
               {r.kind === "cancel" ? "❌ Отменить" : "🔁 Заменить"} — стол {tableLabel(r.table_no)}:{" "}
-              {r.order_song_title}
+              {shortSongText(r.order_song_title)}
               {r.order_artist ? ` (${r.order_artist})` : ""}
               {r.kind === "replace" && (
                 <>
-                  {" "}→ {r.new_song_title}
+                  {" "}→ {shortSongText(r.new_song_title)}
                   {r.new_artist ? ` (${r.new_artist})` : ""}
                 </>
               )}
@@ -1149,6 +1149,12 @@ function TableCloseRequestsPanel({ token, clubId, socket }) {
 // не включать, пока всё не закончим").
 // Статистика включена для всех KJ (запрос пользователя 2026-10-09: "показываем").
 const STATS_ENABLED = true;
+
+// ДОБАВЛЕНО (2026-12-03, запрос пользователя): длинные названия сокращаются на экране (до 40 знаков). В заказе полное название.
+function shortSongText(text, max = 40) {
+  const s = String(text || "");
+  return s.length > max ? s.slice(0, max).trimEnd() + "…" : s;
+}
 
 // Вкладки внутри кнопки «Настройки клуба» (запрос 2026-10-30).
 const SETTINGS_TABS = [
@@ -1439,7 +1445,7 @@ function StatsPanel({ token, clubId }) {
                     {r.receipt.items.map((it, idx) => (
                       <li key={idx} className="precheck__item">
                         <span>
-                          {it.song_title}{it.artist ? ` — ${it.artist}` : ""}
+                          {shortSongText(it.song_title)}{it.artist ? ` — ${it.artist}` : ""}
                           <span className="empty-hint">
                             {" "}· {it.category}{it.guest_name ? ` · ${it.guest_name}` : ""}{it.created_at ? ` · заказ ${fmtOrderTime(it.created_at)}` : ""}
                             {it.paid ? " · оплачено с VIP" : ""}
@@ -1595,7 +1601,7 @@ function SongListsAdminPanel({ token }) {
   }
 
   const items = (data && data[tab]) || [];
-  const label = (s) => (s.artist ? `${s.song_title} — ${s.artist}` : s.song_title);
+  const label = (s) => (s.artist ? `${shortSongText(s.song_title)} — ${s.artist}` : s.song_title);
 
   return (
     <main className="app-main">
@@ -4283,7 +4289,7 @@ function GuestCard({ token, clubId, guestId, onBack, onChanged }) {
           <p className="empty-hint">
             Стол: {tableLabel(guest.table_no)}
             {guest.last_song_title && (
-              <> · последняя песня ({guest.last_song_sung ? "✅ спета" : "⏳ ещё не спета"}): {guest.last_song_title}{guest.last_artist ? ` — ${guest.last_artist}` : ""}</>
+              <> · последняя песня ({guest.last_song_sung ? "✅ спета" : "⏳ ещё не спета"}): {shortSongText(guest.last_song_title)}{guest.last_artist ? ` — ${guest.last_artist}` : ""}</>
             )}
           </p>
           <div className="guest-kj-name">
@@ -4467,7 +4473,7 @@ function GuestCard({ token, clubId, guestId, onBack, onChanged }) {
                       <ul className="song-search__results">
                         {day.songs.map((s) => (
                           <li key={s.order_id} style={{ padding: "6px 12px" }}>
-                            {s.artist ? `${s.song_title} — ${s.artist}` : s.song_title}
+                            {s.artist ? `${shortSongText(s.song_title)} — ${s.artist}` : s.song_title}
                             {s.category ? ` · ${s.category}` : ""} · стол {tableLabel(s.table_no)}
                           </li>
                         ))}
@@ -4491,7 +4497,7 @@ function GuestCard({ token, clubId, guestId, onBack, onChanged }) {
               {guest.favorites.map((f) => (
                 <li key={f.id} style={{ padding: "8px 12px" }}>
                   <input type="checkbox" checked={favSelected.includes(f.id)} disabled={favBusy} onChange={(e) => toggleFavSelected(f.id, e.target.checked)} style={{ marginRight: 8 }} />
-                  {f.artist ? `${f.song_title} — ${f.artist}` : f.song_title}
+                  {f.artist ? `${shortSongText(f.song_title)} — ${f.artist}` : f.song_title}
                 </li>
               ))}
             </ul>
@@ -4915,7 +4921,7 @@ function TableGroupCard({ token, clubId, tableNo, onBack, onTableNoChanged, auto
                     {r.receipt.items.map((it, idx) => (
                       <li key={idx} className="precheck__item">
                         <span>
-                          {it.song_title}{it.artist ? ` — ${it.artist}` : ""}
+                          {shortSongText(it.song_title)}{it.artist ? ` — ${it.artist}` : ""}
                           <span className="empty-hint">
                             {" "}· {it.category}{it.guest_name ? ` · ${it.guest_name}` : ""}{it.created_at ? ` · заказ ${fmtOrderTime(it.created_at)}` : ""}
                             {it.paid ? " · оплачено с VIP" : ""}
@@ -4953,7 +4959,7 @@ function TableGroupCard({ token, clubId, tableNo, onBack, onTableNoChanged, auto
                       />{" "}
                       Приоритет
                     </label>{" "}
-                    {o.song_title}{o.artist ? ` — ${o.artist}` : ""}{" "}
+                    {shortSongText(o.song_title)}{o.artist ? ` — ${o.artist}` : ""}{" "}
                     <span className="empty-hint">#{index + 1}</span>
                     {o.created_at && <span className="empty-hint">{" "}· заказ {fmtOrderTime(o.created_at)}</span>}
                     {o.priority_requested && (
@@ -5035,7 +5041,7 @@ function TableGroupCard({ token, clubId, tableNo, onBack, onTableNoChanged, auto
                 {group.played_orders.map((order) => (
                   <li key={order.id} className="vip-row vip-row--client">
                     <div>
-                      {order.song_title}
+                      {shortSongText(order.song_title)}
                       {order.artist && <span> — {order.artist}</span>}
                       <br />
                       <span className="empty-hint">Гость {guestLabel(guestNames, order.telegram_user_id)}</span>
@@ -5075,7 +5081,7 @@ function TableGroupCard({ token, clubId, tableNo, onBack, onTableNoChanged, auto
                       {precheck.items.map((it) => (
                         <li key={it.order_id} className="precheck__item">
                           <span>
-                            {it.sung ? "✅" : "⏳"} {it.song_title}{it.artist ? ` — ${it.artist}` : ""}
+                            {it.sung ? "✅" : "⏳"} {shortSongText(it.song_title)}{it.artist ? ` — ${it.artist}` : ""}
                             <span className="empty-hint">
                               {" "}· {it.category}{it.guest_name ? ` · ${it.guest_name}` : ""}{it.created_at ? ` · заказ ${fmtOrderTime(it.created_at)}` : ""}
                               {it.paid ? " · оплачено с VIP" : ""}
@@ -5396,7 +5402,7 @@ function OrdersBoardSlot({ slot, categories, busy, onAccept, onReject, onComplet
             {new Date(slot.created_at).toLocaleString("ru-RU", { timeZone: "Europe/Chisinau", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}
           </div>
         )}
-        <div className="table-slot__song">{slot.song_title}</div>
+        <div className="table-slot__song">{shortSongText(slot.song_title)}</div>
         {slot.artist && <div className="table-slot__artist">{slot.artist}</div>}
         {slot.is_karaoke ? <div className="tone-badge">Караоке</div> : null}
         {slot.tone ? (
@@ -6861,7 +6867,7 @@ function NewOrderBanner({ socket }) {
       <span>
         🎤 Новый заказ · {table}
         <br />
-        {order.song_title}{order.artist ? ` — ${order.artist}` : ""}
+        {shortSongText(order.song_title)}{order.artist ? ` — ${order.artist}` : ""}
       </span>
       <button type="button" onClick={() => setOrder(null)} style={{ fontSize: 22, background: "transparent", border: "none", cursor: "pointer", color: "#111" }}>✕</button>
     </div>
