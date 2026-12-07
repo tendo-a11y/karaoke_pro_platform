@@ -1292,6 +1292,20 @@ function ClearStatsControl({ onClear }) {
   );
 }
 
+// ДОБАВЛЕНО (2026-12-07): таблица по категориям без цифр. Пока прочерки, цифры добавим по решению владельца.
+function CategoryPlaceholderTable({ title, head, categories }) {
+  if (!categories || categories.length === 0) return null;
+  return (
+    <>
+      <h3>{title}</h3>
+      <StatsTable
+        head={head}
+        rows={categories.map((c) => [c.name, ...head.slice(1).map(() => "—")])}
+      />
+    </>
+  );
+}
+
 // ДОБАВЛЕНО (2026-12-02, запрос пользователя): блоки статистики, которые клуб может выключить.
 const STATS_BLOCK_LABELS = {
   evening: "Все чеки за вечер",
@@ -1313,6 +1327,11 @@ function StatsPanel({ token, clubId }) {
   const [evening, setEvening] = useState(null);
   // ДОБАВЛЕНО (2026-12-02): какие блоки показывать клубу (настройка на весь клуб). Пока не загрузилось — показываем всё.
   const [statsBlocks, setStatsBlocks] = useState(null);
+  // ДОБАВЛЕНО (2026-12-07): категории клуба для таблиц "по категориям" (пока без цифр).
+  const [categories, setCategories] = useState([]);
+  useEffect(() => {
+    api.listCategories(token, clubId).then((list) => setCategories(Array.isArray(list) ? list : [])).catch(() => {});
+  }, [token, clubId]);
   useEffect(() => {
     api.getStatsSettings(token, clubId).then((r) => setStatsBlocks(r.blocks)).catch(() => {});
   }, [token, clubId]);
@@ -1467,6 +1486,7 @@ function StatsPanel({ token, clubId }) {
         <>
           <section style={showBlock("compare") ? undefined : { display: "none" }}>
             <h2>Сравнение с прошлым периодом</h2>
+            <CategoryPlaceholderTable title="По категориям" head={["Категория","Сейчас","Было","Изменение"]} categories={categories} />
             <p className="empty-hint">Прошлый период: {cmp.previous_from} — {cmp.previous_to}</p>
             <StatsTable
               head={["", "Сейчас", "Было", "Изменение"]}
@@ -1480,6 +1500,7 @@ function StatsPanel({ token, clubId }) {
 
           <section style={showBlock("guests") ? undefined : { display: "none" }}>
             <h2>Гости</h2>
+            <CategoryPlaceholderTable title="По категориям" head={["Категория","Гостей"]} categories={categories} />
             <StatsTiles
               items={[
                 { label: "Всего в базе", value: data.guests.total },
@@ -1514,6 +1535,7 @@ function StatsPanel({ token, clubId }) {
 
           <section style={showBlock("vip") ? undefined : { display: "none" }}>
             <h2>VIP</h2>
+            <CategoryPlaceholderTable title="По категориям" head={["Категория","Сумма"]} categories={categories} />
             <StatsTiles
               items={[
                 { label: "VIP-гостей", value: data.vip.count },
