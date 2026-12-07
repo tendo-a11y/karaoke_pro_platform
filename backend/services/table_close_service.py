@@ -1057,3 +1057,27 @@ def pending_receipt_for_guest(club_id: int, guest_id: int) -> dict | None:
                 continue
             return req.to_dict()
     return None
+
+
+# ДОБАВЛЕНО (2026-12-07): песни без категории не дают закрыть вечер, если KJ включил проверку.
+# Считаем только сыгранные (playing/completed), которые не отклонены и ещё не оплачены/закрыты.
+def uncategorized_block_message(club_id: int):
+    club = db.session.get(Club, club_id)
+    if club is None or club.block_close_uncategorized is False:
+        return None
+    rows = (
+        Order.query.filter(
+            Order.club_id == club_id,
+            Order.service_id.is_(None),
+            Order.status.in_([STATUS_PLAYING, STATUS_COMPLETED]),
+            Order.rejected_at.is_(None),
+            Order.settled_at.is_(None),
+        )
+        .order_by(Order.created_at.asc(), Order.id.asc())
+        .limit(20)
+        .all()
+    )
+    if not rows:
+        return None
+    names = "; ".join(str(o.song_title or "") for o in rows[:5])
+    return "Есть песни без категории (" + str(len(rows)) + "): " + names + ". Назначьте им категорию или отключите проверку в настройках клуба."
