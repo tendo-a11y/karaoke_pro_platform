@@ -3778,6 +3778,37 @@ function ExtraTablesBlock({ token, clubId, tableCount }) {
   );
 }
 
+// ДОБАВЛЕНО (2026-12-07): не закрывать вечер, пока есть песни без категории (настройка клуба). По умолчанию включено.
+function CloseGuardPanel({ token, clubId }) {
+  const [block, setBlock] = useState(null);
+  const [error, setError] = useState(null);
+  useEffect(() => {
+    api.getCloseGuard(token, clubId).then((r) => setBlock(r.block_uncategorized)).catch(() => {});
+  }, [token, clubId]);
+  async function toggle() {
+    const next = !block;
+    setBlock(next);
+    setError(null);
+    try {
+      const r = await api.setCloseGuard(token, clubId, next);
+      setBlock(r.block_uncategorized);
+    } catch (err) {
+      setBlock(!next);
+      setError(err instanceof ApiError ? err.message : String(err));
+    }
+  }
+  return (
+    <section>
+      <h2>Закрытие вечера</h2>
+      <label className="stats-date">
+        <input type="checkbox" checked={block !== false} disabled={block === null} onChange={toggle} />{" "}
+        Не закрывать вечер, пока есть песни без категории
+      </label>
+      {error && <div className="banner banner--error">{error}</div>}
+    </section>
+  );
+}
+
 function AutoClosePanel({ token }) {
   const [enabled, setEnabled] = useState(false);
   const [time, setTime] = useState("07:00");
@@ -5993,6 +6024,7 @@ const HELP_SECTIONS = [
       { name: "ПЛАШКА КРЕЙЗИ", text: "после скольких песен в очереди гостю показывать напоминание. Пусто — выключено." },
       { name: "Дополнительные столы", text: "добавить столы сверх основных, например VIP-комнаты. Их можно удалить." },
       { name: "Автозакрытие столов", text: "включить автоматическое закрытие столов и выбрать время." },
+      { name: "Закрытие вечера: песни без категории", text: "если включено, вечер не закроется, пока у сыгранных песен нет категории. Система назовёт эти песни: назначьте им категорию, и вечер можно будет закрыть. Если выключено, вечер закроется сразу, а песни без категории не попадут в статистику. По умолчанию включено." },
       { name: "Показывать очередь гостям", text: "если выключено, гость не видит очередь и не получает напоминаний о ней." },
       { name: "Одобрять присаживание за групповой стол", text: "если включено, чтобы сесть за чужой стол, гость должен получить разрешение от ведущего (админа) этого стола. Без разрешения сесть нельзя." },
       { name: "Автовключение чата", text: "общий чат клуба включится сам, когда за столами будет нужное число заказов." },
@@ -6789,6 +6821,7 @@ export default function App() {
         <>
           <TableSettingsPanel token={token} clubId={me.club_id} />
           <FirstOrderBannerPanel token={token} clubId={me.club_id} />
+          <CloseGuardPanel token={token} clubId={me.club_id} />
           <AutoClosePanel token={token} />
         </>
       ) : view === "guests" ? (
