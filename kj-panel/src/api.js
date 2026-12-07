@@ -210,6 +210,10 @@ export const api = {
     params.set("tz", String(-new Date().getTimezoneOffset()));
     return request(`/api/kj/stats/${clubId}?${params.toString()}`, { token });
   },
+  // ДОБАВЛЕНО (2026-12-07): не закрывать вечер, пока есть песни без категории.
+  getCloseGuard: (token, clubId) => request(`/api/kj/close-guard/${clubId}`, { token }),
+  setCloseGuard: (token, clubId, blockUncategorized) =>
+    request(`/api/kj/close-guard/${clubId}`, { method: "PUT", token, body: { block_uncategorized: blockUncategorized } }),
   // ДОБАВЛЕНО (2026-12-02): блоки статистики, которые показывает клуб.
   getStatsSettings: (token, clubId) => request(`/api/kj/stats-settings/${clubId}`, { token }),
   setStatsSettings: (token, clubId, blocks) =>
