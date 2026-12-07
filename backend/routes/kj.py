@@ -2392,6 +2392,35 @@ def close_sung_table_orders_route(club_id, table_no):
     })
 
 
+# ДОБАВЛЕНО (2026-12-07): настройка "не закрывать вечер, пока есть песни без категории".
+@bp.get("/close-guard/<int:club_id>")
+@require_kj
+def get_close_guard(club_id):
+    denied = _ensure_own_club(club_id)
+    if denied:
+        return denied
+    club = db.session.get(Club, club_id)
+    return api_ok({"block_uncategorized": not (club is not None and club.block_close_uncategorized is False)})
+
+
+@bp.put("/close-guard/<int:club_id>")
+@require_kj
+def set_close_guard(club_id):
+    denied = _ensure_own_club(club_id)
+    if denied:
+        return denied
+    payload = request.get_json(silent=True) or {}
+    value = payload.get("block_uncategorized")
+    if not isinstance(value, bool):
+        return api_error(400, "VALIDATION_ERROR", "block_uncategorized должен быть true или false")
+    club = db.session.get(Club, club_id)
+    if club is None:
+        return api_error(404, "NOT_FOUND", "Клуб не найден")
+    club.block_close_uncategorized = value
+    db.session.commit()
+    return api_ok({"block_uncategorized": value})
+
+
 @bp.put("/table-groups/<int:club_id>/close-all")
 @require_kj
 def close_all_table_groups_route(club_id):
@@ -2405,6 +2434,10 @@ def close_all_table_groups_route(club_id):
     if denied:
         return denied
 
+    # ДОБАВЛЕНО (2026-12-07): песни без категории не дают закрыть вечер, если KJ включил проверку.
+    blocked = table_close_service.uncategorized_block_message(club_id)
+    if blocked:
+        return api_error(409, "UNCATEGORIZED_SONGS", blocked)
     result = table_close_service.close_all_tables(club_id, g.kj)
     return api_ok({
         "closed_table_nos": result.closed_table_nos,
