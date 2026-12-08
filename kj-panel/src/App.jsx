@@ -1464,7 +1464,7 @@ function StatsPanel({ token, clubId }) {
                     {r.receipt.items.map((it, idx) => (
                       <li key={idx} className="precheck__item">
                         <span>
-                          {shortSongText(it.song_title)}{it.artist ? ` — ${it.artist}` : ""}
+                          {shortSongText(it.song_title + (it.artist ? " — " + it.artist : ""))}
                           <span className="empty-hint">
                             {" "}· {it.category}{it.guest_name ? ` · ${it.guest_name}` : ""}{it.created_at ? ` · заказ ${fmtOrderTime(it.created_at)}` : ""}
                             {it.paid ? " · оплачено с VIP" : ""}
@@ -1623,7 +1623,7 @@ function SongListsAdminPanel({ token }) {
   }
 
   const items = (data && data[tab]) || [];
-  const label = (s) => (s.artist ? `${shortSongText(s.song_title)} — ${s.artist}` : s.song_title);
+  const label = (s) => (s.artist ? `${shortSongText(s.song_title + " — " + s.artist)}` : s.song_title);
 
   return (
     <main className="app-main">
@@ -4348,7 +4348,7 @@ function GuestCard({ token, clubId, guestId, onBack, onChanged }) {
           <p className="empty-hint">
             Стол: {tableLabel(guest.table_no)}
             {guest.last_song_title && (
-              <> · последняя песня ({guest.last_song_sung ? "✅ спета" : "⏳ ещё не спета"}): {shortSongText(guest.last_song_title)}{guest.last_artist ? ` — ${guest.last_artist}` : ""}</>
+              <> · последняя песня ({guest.last_song_sung ? "✅ спета" : "⏳ ещё не спета"}): {shortSongText(guest.last_song_title + (guest.last_artist ? " — " + guest.last_artist : ""))}</>
             )}
           </p>
           <div className="guest-kj-name">
@@ -4532,7 +4532,7 @@ function GuestCard({ token, clubId, guestId, onBack, onChanged }) {
                       <ul className="song-search__results">
                         {day.songs.map((s) => (
                           <li key={s.order_id} style={{ padding: "6px 12px" }}>
-                            {s.artist ? `${shortSongText(s.song_title)} — ${s.artist}` : s.song_title}
+                            {s.artist ? `${shortSongText(s.song_title + " — " + s.artist)}` : s.song_title}
                             {s.category ? ` · ${s.category}` : ""} · стол {tableLabel(s.table_no)}
                           </li>
                         ))}
@@ -4556,7 +4556,7 @@ function GuestCard({ token, clubId, guestId, onBack, onChanged }) {
               {guest.favorites.map((f) => (
                 <li key={f.id} style={{ padding: "8px 12px" }}>
                   <input type="checkbox" checked={favSelected.includes(f.id)} disabled={favBusy} onChange={(e) => toggleFavSelected(f.id, e.target.checked)} style={{ marginRight: 8 }} />
-                  {f.artist ? `${shortSongText(f.song_title)} — ${f.artist}` : f.song_title}
+                  {f.artist ? `${shortSongText(f.song_title + " — " + f.artist)}` : f.song_title}
                 </li>
               ))}
             </ul>
@@ -4980,7 +4980,7 @@ function TableGroupCard({ token, clubId, tableNo, onBack, onTableNoChanged, auto
                     {r.receipt.items.map((it, idx) => (
                       <li key={idx} className="precheck__item">
                         <span>
-                          {shortSongText(it.song_title)}{it.artist ? ` — ${it.artist}` : ""}
+                          {shortSongText(it.song_title + (it.artist ? " — " + it.artist : ""))}
                           <span className="empty-hint">
                             {" "}· {it.category}{it.guest_name ? ` · ${it.guest_name}` : ""}{it.created_at ? ` · заказ ${fmtOrderTime(it.created_at)}` : ""}
                             {it.paid ? " · оплачено с VIP" : ""}
@@ -5018,7 +5018,7 @@ function TableGroupCard({ token, clubId, tableNo, onBack, onTableNoChanged, auto
                       />{" "}
                       Приоритет
                     </label>{" "}
-                    {shortSongText(o.song_title)}{o.artist ? ` — ${o.artist}` : ""}{" "}
+                    {shortSongText(o.song_title + (o.artist ? " — " + o.artist : ""))}{" "}
                     <span className="empty-hint">#{index + 1}</span>
                     {o.created_at && <span className="empty-hint">{" "}· заказ {fmtOrderTime(o.created_at)}</span>}
                     {o.priority_requested && (
@@ -5140,7 +5140,7 @@ function TableGroupCard({ token, clubId, tableNo, onBack, onTableNoChanged, auto
                       {precheck.items.map((it) => (
                         <li key={it.order_id} className="precheck__item">
                           <span>
-                            {it.sung ? "✅" : "⏳"} {shortSongText(it.song_title)}{it.artist ? ` — ${it.artist}` : ""}
+                            {it.sung ? "✅" : "⏳"} {shortSongText(it.song_title + (it.artist ? " — " + it.artist : ""))}
                             <span className="empty-hint">
                               {" "}· {it.category}{it.guest_name ? ` · ${it.guest_name}` : ""}{it.created_at ? ` · заказ ${fmtOrderTime(it.created_at)}` : ""}
                               {it.paid ? " · оплачено с VIP" : ""}
@@ -6928,7 +6928,7 @@ function NewOrderBanner({ socket }) {
       <span>
         🎤 Новый заказ · {table}
         <br />
-        {shortSongText(order.song_title)}{order.artist ? ` — ${order.artist}` : ""}
+        {shortSongText(order.song_title + (order.artist ? " — " + order.artist : ""))}
       </span>
       <button type="button" onClick={() => setOrder(null)} style={{ fontSize: 22, background: "transparent", border: "none", cursor: "pointer", color: "#111" }}>✕</button>
     </div>
