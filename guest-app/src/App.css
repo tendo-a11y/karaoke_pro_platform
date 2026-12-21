@@ -1388,3 +1388,14 @@ button.step-blink-fill { animation: button-fill-blink 2s ease-in-out infinite; }
   max-height: calc(100vh - 24px);
   overflow-y: auto;
 }
+
+
+/* Заказы: читаемые цвета и единый вид карточек (запрос 2026-12). */
+.order-list .order-row { background: var(--panel-alt); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 12px; padding: 10px 12px; }
+.order-list .order-row.status-queued, .order-list .order-row.status-completed { border-left-color: var(--ok); }
+.order-list .order-row.status-error { border-left-color: var(--danger); }
+.order-list .order-row__song { color: var(--text); font-size: 15px; font-weight: 700; line-height: 1.3; }
+.order-list .order-row__artist { color: #b3b9cc; font-size: 13px; margin-top: 2px; }
+.order-list .order-row__status { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 176, 32, 0.14); color: var(--accent); font-size: 12px; font-weight: 600; }
+.order-list .order-row.status-queued .order-row__status, .order-list .order-row.status-completed .order-row__status { background: rgba(47, 191, 113, 0.16); color: var(--ok); }
+.order-list .order-row.status-error .order-row__status { background: rgba(229, 72, 77, 0.16); color: var(--danger); }
