@@ -5519,12 +5519,12 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
           </ul>
         )}
           
-          <div style={{ display: "flex", marginTop: 10, gap: 8, alignItems: "flex-start", flexWrap: "wrap" }}>{ordersTab !== "history" && ordersView === "mine" && (<div style={{ flex: 1, minWidth: 0 }}><GuestPrecheck token={session?.token} /></div>)}
+          <div style={{ display: "flex", marginTop: 10, gap: 8, alignItems: "stretch", flexDirection: "column" }}>{ordersTab !== "history" && ordersView === "mine" && (<div style={{ flex: 1, minWidth: 0 }}><GuestPrecheck token={session?.token} /></div>)}
         
         {ordersTab !== "history" && ordersView === "mine" && orders.some((o) => o.status === "pending" || o.status === "queued") && (
           <button
             type="button"
-            className="link-btn bulk-cancel-btn" style={{ flex: 1, height: 48, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 10px", borderRadius: 10, border: "1px solid var(--danger)", background: "rgba(229, 72, 77, 0.12)", color: "var(--danger)", fontWeight: 700, cursor: "pointer" }}
+            className="link-btn bulk-cancel-btn" style={{ alignSelf: "flex-start", height: 32, boxSizing: "border-box", display: "inline-flex", alignItems: "center", padding: "0 12px", borderRadius: 8, border: "1px solid var(--danger)", background: "rgba(229, 72, 77, 0.12)", color: "var(--danger)", fontSize: 12, fontWeight: 600, cursor: "pointer" }}
             disabled={bulkCancelBusy}
             onClick={handleCancelUnplayed}
           >
