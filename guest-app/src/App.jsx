@@ -5437,8 +5437,23 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
           <div className={`profile-finance pick-scope${reorderPickedId != null ? " orders-block--pick" : ""}`}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}><h2 style={{ margin: 0 }}>{ordersTab === "history" ? "История" : "Мои заказы"}</h2><div style={{ display: "flex", alignItems: "center", gap: 6 }}><button type="button" className="link-btn" onClick={() => setOrdersCollapsed((v) => !v)}>{ordersCollapsed ? "Открыть" : "Закрыть"}</button><button type="button" className="link-btn" aria-label={ordersCollapsed ? "Развернуть" : "Свернуть"} onClick={() => setOrdersCollapsed((v) => !v)}>{ordersCollapsed ? "▲" : "▼"}</button></div></div> 
           {!ordersCollapsed && (<>{ordersTab === "current" && meInfo?.table_no != null && (
-          <div style={{ display: "flex", gap: 8, margin: "8px 0" }}>
-            <button type="button" style={{ flex: 1, padding: "10px 12px", borderRadius: 10, fontWeight: 600, cursor: "pointer", border: "1px solid var(--accent)", background: ordersView === "mine" ? "var(--accent)" : "transparent", color: ordersView === "mine" ? "var(--bg)" : "var(--accent)" }} onClick={() => setOrdersView("mine")}>Мои песни</button>
+          <div style={{ display: "flex", gap: 8, margin: "8px 0", alignItems: "flex-start" }}>
+            <div style={{ flex: 1, minWidth: 0, border: "1px solid var(--accent)", borderRadius: 10, padding: ordersView === "mine" ? "6px 6px 8px" : 0, background: ordersView === "mine" ? "rgba(255, 176, 32, 0.08)" : "transparent" }}>
+              <button type="button" style={{ width: "100%", padding: "10px 12px", borderRadius: 10, fontWeight: 600, cursor: "pointer", border: "none", background: ordersView === "mine" ? "var(--accent)" : "transparent", color: ordersView === "mine" ? "var(--bg)" : "var(--accent)" }} onClick={() => setOrdersView("mine")}>Мои песни</button>
+              <div style={{ display: "flex", marginTop: 10, gap: 8, alignItems: "flex-start", flexWrap: "wrap" }}>{ordersTab !== "history" && ordersView === "mine" && (<div style={{ flex: 1, minWidth: 0 }}><GuestPrecheck token={session?.token} /></div>)}
+        
+        {ordersTab !== "history" && ordersView === "mine" && orders.some((o) => o.status === "pending" || o.status === "queued") && (
+          <button
+            type="button"
+            className="link-btn bulk-cancel-btn"
+            disabled={bulkCancelBusy}
+            onClick={handleCancelUnplayed}
+          >
+            {bulkCancelBusy ? "Удаляем…" : "🗑 Удалить неспетые песни"}
+          </button>
+        )}
+        </div>
+            </div>
             <button type="button" style={{ flex: 1, padding: "10px 12px", borderRadius: 10, fontWeight: 600, cursor: "pointer", border: "1px solid var(--accent)", background: ordersView === "table" ? "var(--accent)" : "transparent", color: ordersView === "table" ? "var(--bg)" : "var(--accent)" }} onClick={() => setOrdersView("table")}>Песни стола</button>
           </div>
         )}
@@ -5515,19 +5530,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
             ))}
           </ul>
         )}
-          <div style={{ display: "flex", marginTop: 10, gap: 8, alignItems: "flex-start", flexWrap: "wrap" }}>{ordersTab !== "history" && ordersView === "mine" && (<div style={{ flex: 1, minWidth: 0 }}><GuestPrecheck token={session?.token} /></div>)}
-        
-        {ordersTab !== "history" && ordersView === "mine" && orders.some((o) => o.status === "pending" || o.status === "queued") && (
-          <button
-            type="button"
-            className="link-btn bulk-cancel-btn"
-            disabled={bulkCancelBusy}
-            onClick={handleCancelUnplayed}
-          >
-            {bulkCancelBusy ? "Удаляем…" : "🗑 Удалить неспетые песни"}
-          </button>
-        )}
-        </div>
+          
           </>)}
           </div>
         ) : null}
