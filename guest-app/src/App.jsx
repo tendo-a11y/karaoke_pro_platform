@@ -5442,20 +5442,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
             <button type="button" style={{ flex: 1, padding: "10px 12px", borderRadius: 10, fontWeight: 600, cursor: "pointer", border: "1px solid var(--accent)", background: ordersView === "table" ? "var(--accent)" : "transparent", color: ordersView === "table" ? "var(--bg)" : "var(--accent)" }} onClick={() => setOrdersView("table")}>Песни стола</button>
           </div>
         )}
-        <div style={{ display: "flex", gap: 8, alignItems: "flex-start", flexWrap: "wrap" }}>{ordersTab !== "history" && ordersView === "mine" && (<div style={{ flex: 1, minWidth: 0 }}><GuestPrecheck token={session?.token} /></div>)}
-        
-        {ordersTab !== "history" && ordersView === "mine" && orders.some((o) => o.status === "pending" || o.status === "queued") && (
-          <button
-            type="button"
-            className="link-btn bulk-cancel-btn"
-            disabled={bulkCancelBusy}
-            onClick={handleCancelUnplayed}
-          >
-            {bulkCancelBusy ? "Удаляем…" : "🗑 Удалить неспетые песни"}
-          </button>
-        )}
-        </div>
-        {bulkCancelInfo && <div className="empty-hint">{bulkCancelInfo}</div>}
+                {bulkCancelInfo && <div className="empty-hint">{bulkCancelInfo}</div>}
         {ordersTab === "history" && (
           <ClearStatsControl
             onClear={async (period) => {
@@ -5528,6 +5515,19 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
             ))}
           </ul>
         )}
+          <div style={{ display: "flex", marginTop: 10, gap: 8, alignItems: "flex-start", flexWrap: "wrap" }}>{ordersTab !== "history" && ordersView === "mine" && (<div style={{ flex: 1, minWidth: 0 }}><GuestPrecheck token={session?.token} /></div>)}
+        
+        {ordersTab !== "history" && ordersView === "mine" && orders.some((o) => o.status === "pending" || o.status === "queued") && (
+          <button
+            type="button"
+            className="link-btn bulk-cancel-btn"
+            disabled={bulkCancelBusy}
+            onClick={handleCancelUnplayed}
+          >
+            {bulkCancelBusy ? "Удаляем…" : "🗑 Удалить неспетые песни"}
+          </button>
+        )}
+        </div>
           </>)}
           </div>
         ) : null}
