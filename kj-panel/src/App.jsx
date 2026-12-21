@@ -6814,14 +6814,14 @@ export default function App() {
           пополнение баланса были спрятаны внутри вкладки VIP; личного чата
           с гостем у KJ Panel не было вообще. Теперь всё в одном месте. */}
           {/* ИЗМЕНЕНО (2026-11): порядок блоков — 1 Администрация, 2 Улучшения, 3 Общий чат (Telegram), 4 Плашка входа, 5 Дежурные, 6 Сообщения от гостей; заявки ниже. */}
+          <OrderChangeRequestsPanel token={token} clubId={me.club_id} socket={socketInstance} />
+          <TableCloseRequestsPanel token={token} clubId={me.club_id} socket={socketInstance} />
           <KjChatPanel token={token} clubId={me.club_id} socket={socketInstance} />
           <AdminMessagesPanel token={token} clubId={me.club_id} socket={socketInstance} />
           <SuggestionPanel token={token} clubId={me.club_id} />
           <GeneralChatToggle token={token} clubId={me.club_id} />
           <EntryNoticeEditor token={token} />
           <StandardMessagesPanel token={token} clubId={me.club_id} />
-          <OrderChangeRequestsPanel token={token} clubId={me.club_id} socket={socketInstance} />
-          <TableCloseRequestsPanel token={token} clubId={me.club_id} socket={socketInstance} />
           <VipRequestsPanel token={token} clubId={me.club_id} socket={socketInstance} />
           <VipTopupRequestsPanel token={token} clubId={me.club_id} socket={socketInstance} />
         </main>
