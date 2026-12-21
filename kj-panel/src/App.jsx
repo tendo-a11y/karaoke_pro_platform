@@ -2279,6 +2279,8 @@ function StandardMessagesPanel({ token, clubId }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [sentNote, setSentNote] = useState(null);
+  const [replaceIdx, setReplaceIdx] = useState(null);
+  const [replaceText, setReplaceText] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -2341,6 +2343,19 @@ function StandardMessagesPanel({ token, clubId }) {
       setDraftList(Array.isArray(saved) ? saved : []);
       setNewText("");
       setEditing(false);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveList(list) {
+    setBusy(true);
+    setError(null);
+    try {
+      const saved = await api.saveStandardMessages(token, clubId, list);
+      setMessages(Array.isArray(saved) ? saved : []);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : String(err));
     } finally {
@@ -2418,17 +2433,24 @@ function StandardMessagesPanel({ token, clubId }) {
           <ul className="vip-list">
             {messages.map((text, i) => (
               <li key={`${i}-${text}`} className="vip-row">
-                <span>{text}</span>
-                <span className="vip-row__actions">
-                  <button
-                    type="button"
-                    className="btn btn--accent"
-                    disabled={busy || !guestId}
-                    onClick={() => sendPhrase(text)}
-                  >
-                    Отправить
-                  </button>
-                </span>
+                {replaceIdx === i ? (
+                  <>
+                    <input className="vip-amount-input chat-reply-input" type="text" value={replaceText} onChange={(e) => setReplaceText(e.target.value)} />
+                    <span className="vip-row__actions">
+                      <button type="button" className="btn btn--accent" disabled={busy || !replaceText.trim()} onClick={() => { const next = messages.map((m, k) => (k === i ? replaceText.trim() : m)); setReplaceIdx(null); saveList(next); }}>Сохранить</button>
+                      <button type="button" className="btn-link" onClick={() => setReplaceIdx(null)}>Отмена</button>
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span>{text}</span>
+                    <span className="vip-row__actions">
+                      <button type="button" className="btn btn--accent" disabled={busy || !guestId} onClick={() => sendPhrase(text)}>Отправить</button>
+                      <button type="button" className="btn-link" disabled={busy} onClick={() => { setReplaceIdx(i); setReplaceText(text); }}>Заменить</button>
+                      <button type="button" className="btn-link btn-link--danger" disabled={busy} onClick={() => saveList(messages.filter((_, k) => k !== i))}>✕ Удалить</button>
+                    </span>
+                  </>
+                )}
               </li>
             ))}
           </ul>
