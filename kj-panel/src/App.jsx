@@ -6480,6 +6480,7 @@ export default function App() {
   // чтобы разгрузить панель столов).
   const [view, setView] = useState("orders");
   const [msgTile, setMsgTile] = useState(null);
+  const [guestChatUnread, setGuestChatUnread] = useState(false);
   // ДОБАВЛЕНО (2026-11-26): какой раздел помощи открыть по знаку ❓.
   const [helpTarget, setHelpTarget] = useState(null);
   function openHelp(target) {
@@ -6620,6 +6621,7 @@ export default function App() {
     socket.on("chat_message", (message) => {
       if (message.from_guest) {
         setHasNewMessages(true);
+        setGuestChatUnread(true);
         pushPopup({
           key: `chat-${message.id}`,
           kind: "chat",
@@ -6831,7 +6833,7 @@ export default function App() {
 
       <NewOrderBanner socket={socketInstance} />
       <ChangeRequestAlert token={token} clubId={me.club_id} socket={socketInstance} />
-      <GuestMessageAlert socket={socketInstance} onOpen={() => { setMsgTile("chat"); setView("messages"); }} />
+      <GuestMessageAlert socket={socketInstance} onOpen={() => { setMsgTile("chat"); setGuestChatUnread(false); setView("messages"); }} />
 
       {view === "messages" ? (
         <main className="app-main">
@@ -6841,7 +6843,8 @@ export default function App() {
               <TableCloseRequestsPanel token={token} clubId={me.club_id} socket={socketInstance} />
               <VipRequestsPanel token={token} clubId={me.club_id} socket={socketInstance} />
               <VipTopupRequestsPanel token={token} clubId={me.club_id} socket={socketInstance} />
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12, marginTop: 12 }}>
+              <style>{"@keyframes blinkTile { 50% { opacity: 0.35; } }"}</style>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12, marginTop: 12, maxWidth: 480, marginLeft: "auto", marginRight: "auto" }}>
                 {[
                   { key: "chat", label: "💬 Сообщения от гостей" },
                   { key: "admin", label: "🏢 Администрация" },
@@ -6850,7 +6853,7 @@ export default function App() {
                   { key: "entry", label: "🪧 Плашка входа" },
                   { key: "standard", label: "📝 Дежурные сообщения" },
                 ].map((tile) => (
-                  <button key={tile.key} type="button" onClick={() => setMsgTile(tile.key)} style={{ aspectRatio: "1 / 1", padding: 12, borderRadius: 12, border: "1px solid #3a3f4b", background: "#1d1f25", color: "#fff", cursor: "pointer", fontSize: 16, fontWeight: 600 }}>
+                  <button key={tile.key} type="button" onClick={() => { setMsgTile(tile.key); if (tile.key === "chat") setGuestChatUnread(false); }} style={{ width: "100%", aspectRatio: "1 / 1", padding: 12, animation: tile.key === "chat" && guestChatUnread ? "blinkTile 1s infinite" : undefined, borderRadius: 12, border: "1px solid #3a3f4b", background: "#1d1f25", color: "#fff", cursor: "pointer", fontSize: 16, fontWeight: 600 }}>
                     {tile.label}
                   </button>
                 ))}
