@@ -4351,6 +4351,18 @@ function GuestCard({ token, clubId, guestId, onBack, onChanged }) {
               <> · последняя песня ({guest.last_song_sung ? "✅ спета" : "⏳ ещё не спета"}): {shortSongText(guest.last_song_title + (guest.last_artist ? " — " + guest.last_artist : ""))}</>
             )}
           </p>
+          {Array.isArray(guest.orders) && guest.orders.length > 0 && (
+            <div className="guest-all-orders">
+              <p className="empty-hint">Все песни гостя за месяц ({guest.orders.length}):</p>
+              <ul>
+                {guest.orders.map((o) => (
+                  <li key={o.order_id}>
+                    {shortSongText(o.song_title + (o.artist ? " — " + o.artist : ""))}{" · "}{o.created_at ? fmtOrderTime(o.created_at) : ""}{" · "}{o.status}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div className="guest-kj-name">
             <p className="empty-hint">Имя от ведущего (работает и без входа через Google): {guest.kj_name || "не задано"}</p>
             <div className="order-form">
