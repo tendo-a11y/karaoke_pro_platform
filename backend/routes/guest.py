@@ -1373,7 +1373,7 @@ def list_my_orders():
         data = order.to_dict()
         mine = order.telegram_user_id == g.guest_id
         data["is_mine"] = mine
-        data["guest_label"] = labels.get(order.telegram_user_id)
+        data["guest_label"] = labels.get(order.telegram_user_id) if mine else None
         if not mine:
             data["telegram_user_id"] = None
         data["can_replace"] = mine and vdj_service.can_replace_order(order, vdj)
