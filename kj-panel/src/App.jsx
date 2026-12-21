@@ -836,6 +836,32 @@ function QueueStartReminder({ token, clubId, onOpenTables }) {
   );
 }
 
+// Блокирующее окно о новом сообщении от гостя: висит, пока KJ не нажмёт «Открыть».
+function GuestMessageAlert({ socket, onOpen }) {
+  const [alertMsg, setAlertMsg] = useState(null);
+  useEffect(() => {
+    if (!socket) return undefined;
+    const onChat = (message) => {
+      if (message && message.from_guest) setAlertMsg(message);
+    };
+    socket.on("chat_message", onChat);
+    return () => socket.off("chat_message", onChat);
+  }, [socket]);
+  if (!alertMsg) return null;
+  const who = alertMsg.table_no ? `стол ${tableLabel(alertMsg.table_no)}` : "гость";
+  return (
+    <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+      <div style={{ background: "#1d1f25", color: "#fff", border: "2px solid #ffb020", borderRadius: 12, padding: 20, maxWidth: 420, width: "100%" }}>
+        <div style={{ fontWeight: 700, fontSize: 18, marginBottom: 10 }}>💬 Новое сообщение от гостя</div>
+        <div style={{ fontSize: 16, marginBottom: 16 }}>Гость ({who}): {alertMsg.message_text || (alertMsg.image_data_url ? "фото" : "")}</div>
+        <div style={{ display: "flex", justifyContent: "flex-end" }}>
+          <button type="button" onClick={() => { setAlertMsg(null); onOpen(); }}>Открыть</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ChangeRequestAlert({ token, clubId, socket }) {
   const [alert, setAlert] = useState(null);
 
@@ -6804,6 +6830,7 @@ export default function App() {
 
       <NewOrderBanner socket={socketInstance} />
       <ChangeRequestAlert token={token} clubId={me.club_id} socket={socketInstance} />
+      <GuestMessageAlert socket={socketInstance} onOpen={() => setView("messages")} />
 
       {view === "messages" ? (
         <main className="app-main">
@@ -6814,9 +6841,9 @@ export default function App() {
           пополнение баланса были спрятаны внутри вкладки VIP; личного чата
           с гостем у KJ Panel не было вообще. Теперь всё в одном месте. */}
           {/* ИЗМЕНЕНО (2026-11): порядок блоков — 1 Администрация, 2 Улучшения, 3 Общий чат (Telegram), 4 Плашка входа, 5 Дежурные, 6 Сообщения от гостей; заявки ниже. */}
+          <KjChatPanel token={token} clubId={me.club_id} socket={socketInstance} />
           <OrderChangeRequestsPanel token={token} clubId={me.club_id} socket={socketInstance} />
           <TableCloseRequestsPanel token={token} clubId={me.club_id} socket={socketInstance} />
-          <KjChatPanel token={token} clubId={me.club_id} socket={socketInstance} />
           <AdminMessagesPanel token={token} clubId={me.club_id} socket={socketInstance} />
           <SuggestionPanel token={token} clubId={me.club_id} />
           <GeneralChatToggle token={token} clubId={me.club_id} />
