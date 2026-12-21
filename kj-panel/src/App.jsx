@@ -6479,6 +6479,7 @@ export default function App() {
   // "Добавить песню" перенесена с экрана "Заказы" в свой собственный экран,
   // чтобы разгрузить панель столов).
   const [view, setView] = useState("orders");
+  const [msgTile, setMsgTile] = useState(null);
   // ДОБАВЛЕНО (2026-11-26): какой раздел помощи открыть по знаку ❓.
   const [helpTarget, setHelpTarget] = useState(null);
   function openHelp(target) {
@@ -6830,27 +6831,42 @@ export default function App() {
 
       <NewOrderBanner socket={socketInstance} />
       <ChangeRequestAlert token={token} clubId={me.club_id} socket={socketInstance} />
-      <GuestMessageAlert socket={socketInstance} onOpen={() => setView("messages")} />
+      <GuestMessageAlert socket={socketInstance} onOpen={() => { setMsgTile("chat"); setView("messages"); }} />
 
       {view === "messages" ? (
         <main className="app-main">
-          {/* ДОБАВЛЕНО (2026-10-01, запрос пользователя "кнопка Сообщения,
-          собирающая все обращения в одном месте, включая личный чат") —
-          раньше заявки на отмену/замену и на закрытие стола сами по себе
-          появлялись прямо над списком столов, а заявки на VIP и на
-          пополнение баланса были спрятаны внутри вкладки VIP; личного чата
-          с гостем у KJ Panel не было вообще. Теперь всё в одном месте. */}
-          {/* ИЗМЕНЕНО (2026-11): порядок блоков — 1 Администрация, 2 Улучшения, 3 Общий чат (Telegram), 4 Плашка входа, 5 Дежурные, 6 Сообщения от гостей; заявки ниже. */}
-          <KjChatPanel token={token} clubId={me.club_id} socket={socketInstance} />
-          <OrderChangeRequestsPanel token={token} clubId={me.club_id} socket={socketInstance} />
-          <TableCloseRequestsPanel token={token} clubId={me.club_id} socket={socketInstance} />
-          <AdminMessagesPanel token={token} clubId={me.club_id} socket={socketInstance} />
-          <SuggestionPanel token={token} clubId={me.club_id} />
-          <GeneralChatToggle token={token} clubId={me.club_id} />
-          <EntryNoticeEditor token={token} />
-          <StandardMessagesPanel token={token} clubId={me.club_id} />
-          <VipRequestsPanel token={token} clubId={me.club_id} socket={socketInstance} />
-          <VipTopupRequestsPanel token={token} clubId={me.club_id} socket={socketInstance} />
+          {msgTile === null ? (
+            <>
+              <OrderChangeRequestsPanel token={token} clubId={me.club_id} socket={socketInstance} />
+              <TableCloseRequestsPanel token={token} clubId={me.club_id} socket={socketInstance} />
+              <VipRequestsPanel token={token} clubId={me.club_id} socket={socketInstance} />
+              <VipTopupRequestsPanel token={token} clubId={me.club_id} socket={socketInstance} />
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12, marginTop: 12 }}>
+                {[
+                  { key: "chat", label: "💬 Сообщения от гостей" },
+                  { key: "admin", label: "🏢 Администрация" },
+                  { key: "suggest", label: "💡 Улучшения" },
+                  { key: "general", label: "📢 Общий чат" },
+                  { key: "entry", label: "🪧 Плашка входа" },
+                  { key: "standard", label: "📝 Дежурные сообщения" },
+                ].map((tile) => (
+                  <button key={tile.key} type="button" onClick={() => setMsgTile(tile.key)} style={{ aspectRatio: "1 / 1", padding: 12, borderRadius: 12, border: "1px solid #3a3f4b", background: "#1d1f25", color: "#fff", cursor: "pointer", fontSize: 16, fontWeight: 600 }}>
+                    {tile.label}
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              <button type="button" className="btn-link" onClick={() => setMsgTile(null)}>← Назад к сообщениям</button>
+              {msgTile === "chat" && <KjChatPanel token={token} clubId={me.club_id} socket={socketInstance} />}
+              {msgTile === "admin" && <AdminMessagesPanel token={token} clubId={me.club_id} socket={socketInstance} />}
+              {msgTile === "suggest" && <SuggestionPanel token={token} clubId={me.club_id} />}
+              {msgTile === "general" && <GeneralChatToggle token={token} clubId={me.club_id} />}
+              {msgTile === "entry" && <EntryNoticeEditor token={token} />}
+              {msgTile === "standard" && <StandardMessagesPanel token={token} clubId={me.club_id} />}
+            </>
+          )}
         </main>
       ) : view === "vip" ? (
         <VipPanel token={token} clubId={me.club_id} socket={socketInstance} />
