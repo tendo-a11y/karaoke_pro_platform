@@ -2373,7 +2373,7 @@ function StandardMessagesPanel({ token, clubId }) {
         <>
           <ul className="vip-list">
             {draftList.map((text, i) => (
-              <li key={`${i}-${text}`} className="vip-row">
+              <li key={`${i}-${text}`} className="vip-row" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "nowrap", gap: 12 }}>
                 <span>{text}</span>
                 <span className="vip-row__actions">
                   <button
@@ -2432,19 +2432,19 @@ function StandardMessagesPanel({ token, clubId }) {
           </div>
           <ul className="vip-list">
             {messages.map((text, i) => (
-              <li key={`${i}-${text}`} className="vip-row">
+              <li key={`${i}-${text}`} className="vip-row" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "nowrap", gap: 12 }}>
                 {replaceIdx === i ? (
                   <>
-                    <input className="vip-amount-input chat-reply-input" type="text" value={replaceText} onChange={(e) => setReplaceText(e.target.value)} />
-                    <span className="vip-row__actions">
+                    <input className="vip-amount-input chat-reply-input" style={{ flex: 1, minWidth: 0 }} type="text" value={replaceText} onChange={(e) => setReplaceText(e.target.value)} />
+                    <span className="vip-row__actions" style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
                       <button type="button" className="btn btn--accent" disabled={busy || !replaceText.trim()} onClick={() => { const next = messages.map((m, k) => (k === i ? replaceText.trim() : m)); setReplaceIdx(null); saveList(next); }}>Сохранить</button>
                       <button type="button" className="btn-link" onClick={() => setReplaceIdx(null)}>Отмена</button>
                     </span>
                   </>
                 ) : (
                   <>
-                    <span>{text}</span>
-                    <span className="vip-row__actions">
+                    <span style={{ flex: 1, minWidth: 0 }}>{text}</span>
+                    <span className="vip-row__actions" style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
                       <button type="button" className="btn btn--accent" disabled={busy || !guestId} onClick={() => sendPhrase(text)}>Отправить</button>
                       <button type="button" className="btn-link" disabled={busy} onClick={() => { setReplaceIdx(i); setReplaceText(text); }}>Заменить</button>
                       <button type="button" className="btn-link btn-link--danger" disabled={busy} onClick={() => saveList(messages.filter((_, k) => k !== i))}>✕ Удалить</button>
