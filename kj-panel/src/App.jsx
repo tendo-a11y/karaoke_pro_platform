@@ -4357,7 +4357,7 @@ function GuestCard({ token, clubId, guestId, onBack, onChanged }) {
               <ul>
                 {guest.orders.map((o) => (
                   <li key={o.order_id}>
-                    {shortSongText(o.song_title + (o.artist ? " — " + o.artist : ""))}{" · "}{o.created_at ? fmtOrderTime(o.created_at) : ""}{" · "}{o.status}
+                    {shortSongText(o.song_title + (o.artist ? " — " + o.artist : ""))}{" · "}{o.created_at ? fmtOrderTime(o.created_at) : ""}{" · "}{({queued: "в очереди", pending: "ожидает решения", processing: "в обработке", playing: "играет сейчас", completed: "сыграна", rejected: "отклонена", error: "ошибка", order_change_pending: "ждёт решения по замене"})[o.status] || o.status}
                   </li>
                 ))}
               </ul>
