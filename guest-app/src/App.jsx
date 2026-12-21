@@ -5438,7 +5438,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}><h2 style={{ margin: 0 }}>{ordersTab === "history" ? "История" : "Мои заказы"}</h2><div style={{ display: "flex", alignItems: "center", gap: 6 }}><button type="button" className="link-btn" onClick={() => setOrdersCollapsed((v) => !v)}>{ordersCollapsed ? "Открыть" : "Закрыть"}</button><button type="button" className="link-btn" aria-label={ordersCollapsed ? "Развернуть" : "Свернуть"} onClick={() => setOrdersCollapsed((v) => !v)}>{ordersCollapsed ? "▲" : "▼"}</button></div></div> 
           {!ordersCollapsed && (<>{ordersTab === "current" && meInfo?.table_no != null && (
           <div style={{ display: "flex", gap: 8, margin: "8px 0", alignItems: "flex-start" }}>
-            <div style={{ flex: 1, minWidth: 0, border: "1px solid var(--accent)", borderRadius: 10, padding: ordersView === "mine" ? "6px 6px 8px" : 0, background: ordersView === "mine" ? "rgba(255, 176, 32, 0.08)" : "transparent" }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
               <button type="button" style={{ width: "100%", padding: "10px 12px", borderRadius: 10, fontWeight: 600, cursor: "pointer", border: "none", background: ordersView === "mine" ? "var(--accent)" : "transparent", color: ordersView === "mine" ? "var(--bg)" : "var(--accent)" }} onClick={() => setOrdersView("mine")}>Мои песни</button>
               
             </div>
@@ -5524,7 +5524,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
         {ordersTab !== "history" && ordersView === "mine" && orders.some((o) => o.status === "pending" || o.status === "queued") && (
           <button
             type="button"
-            className="link-btn bulk-cancel-btn"
+            className="link-btn bulk-cancel-btn" style={{ flex: 1, minHeight: 48, borderRadius: 10, border: "1px solid var(--danger)", background: "rgba(229, 72, 77, 0.12)", color: "var(--danger)", fontWeight: 700, cursor: "pointer" }}
             disabled={bulkCancelBusy}
             onClick={handleCancelUnplayed}
           >
