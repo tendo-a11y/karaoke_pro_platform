@@ -2272,7 +2272,7 @@ function guestLabel(names, id) {
 function StandardMessagesPanel({ token, clubId }) {
   const [messages, setMessages] = useState(null);
   const [guests, setGuests] = useState([]);
-  const [guestId, setGuestId] = useState("");
+  const [tableNo, setTableNo] = useState("");
   const [editing, setEditing] = useState(false);
   const [draftList, setDraftList] = useState([]);
   const [newText, setNewText] = useState("");
@@ -2303,14 +2303,21 @@ function StandardMessagesPanel({ token, clubId }) {
     };
   }, [token, clubId]);
 
+  function tableOptionList() {
+    return [...new Set(guests.map((g) => g.table_no).filter((n) => n != null))].sort((a, b) => a - b);
+  }
+
   async function sendPhrase(text) {
-    if (!guestId) return;
+    const targets = guests.filter((g) => String(g.table_no) === tableNo);
+    if (!tableNo || targets.length === 0) return;
     setBusy(true);
     setError(null);
     setSentNote(null);
     try {
-      await api.replyChat(token, clubId, guestId, text);
-      setSentNote(`Отправлено: «${text}»`);
+      await Promise.all(
+        targets.map((g) => api.replyChat(token, clubId, String(g.guest_id ?? g.telegram_user_id), text))
+      );
+      setSentNote("Отправлено столу " + tableLabel(Number(tableNo)) + " (гостей: " + targets.length + "): «" + text + "»");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : String(err));
     } finally {
@@ -2413,21 +2420,18 @@ function StandardMessagesPanel({ token, clubId }) {
         <>
           <div className="vip-row__actions">
             <select
-              value={guestId}
+              value={tableNo}
               onChange={(e) => {
-                setGuestId(e.target.value);
+                setTableNo(e.target.value);
                 setSentNote(null);
               }}
             >
-              <option value="">— выберите гостя —</option>
-              {guests.map((g) => {
-                const id = String(g.guest_id ?? g.telegram_user_id ?? "");
-                return (
-                  <option key={id} value={id}>
-                    {g.display_name || "Гость"}
-                  </option>
-                );
-              })}
+              <option value="">— выберите стол —</option>
+              {tableOptionList().map((n) => (
+                <option key={n} value={String(n)}>
+                  Стол {tableLabel(n)}
+                </option>
+              ))}
             </select>
           </div>
           <ul className="vip-list">
@@ -2445,7 +2449,7 @@ function StandardMessagesPanel({ token, clubId }) {
                   <>
                     <span style={{ flex: 1, minWidth: 0 }}>{text}</span>
                     <span className="vip-row__actions" style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
-                      <button type="button" className="btn btn--accent" disabled={busy || !guestId} onClick={() => sendPhrase(text)}>Отправить</button>
+                      <button type="button" className="btn btn--accent" disabled={busy || !tableNo} onClick={() => sendPhrase(text)}>Отправить</button>
                       <button type="button" className="btn-link" disabled={busy} onClick={() => { setReplaceIdx(i); setReplaceText(text); }}>Заменить</button>
                       <button type="button" className="btn-link btn-link--danger" disabled={busy} onClick={() => saveList(messages.filter((_, k) => k !== i))}>✕ Удалить</button>
                     </span>
