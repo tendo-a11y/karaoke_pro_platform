@@ -5524,7 +5524,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
         {ordersTab !== "history" && ordersView === "mine" && orders.some((o) => o.status === "pending" || o.status === "queued") && (
           <button
             type="button"
-            className="link-btn bulk-cancel-btn" style={{ flex: 1, minHeight: 48, borderRadius: 10, border: "1px solid var(--danger)", background: "rgba(229, 72, 77, 0.12)", color: "var(--danger)", fontWeight: 700, cursor: "pointer" }}
+            className="link-btn bulk-cancel-btn" style={{ flex: 1, height: 48, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 10px", borderRadius: 10, border: "1px solid var(--danger)", background: "rgba(229, 72, 77, 0.12)", color: "var(--danger)", fontWeight: 700, cursor: "pointer" }}
             disabled={bulkCancelBusy}
             onClick={handleCancelUnplayed}
           >
@@ -5668,7 +5668,7 @@ function GuestPrecheck({ token }) {
   const money = (v) => `${Number(v || 0).toFixed(2)} MDL`;
   return (
     <div className="guest-precheck">
-      <button type="button" className="btn" disabled={busy} onClick={toggle}>
+      <button type="button" className="btn" disabled={busy} onClick={toggle} style={{ width: "100%", height: 48, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 10px" }}>
         {open ? "Скрыть спетые песни стола" : "🧾 Спетые песни стола"}
       </button>
       {open && (
