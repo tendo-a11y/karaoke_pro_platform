@@ -2432,11 +2432,11 @@ function StandardMessagesPanel({ token, clubId }) {
               </li>
             ))}
           </ul>
-          {messages.length === 0 && <p className="empty-hint">Фраз пока нет. Нажмите «Изменить список».</p>}
+          {messages.length === 0 && <p className="empty-hint">Фраз пока нет. Нажмите «Добавить новое дежурное сообщение».</p>}
           {sentNote && <p className="empty-hint">{sentNote}</p>}
           <div className="vip-row__actions">
             <button type="button" className="btn-link" onClick={startEdit}>
-              ✏️ Изменить список
+              Добавить новое дежурное сообщение
             </button>
           </div>
         </>
