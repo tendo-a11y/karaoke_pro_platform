@@ -5436,13 +5436,14 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
         {showFullUi && !limitedView && (orderExtra === "orders" || orderExtra === "history") ? (
           <div className={`profile-finance pick-scope${reorderPickedId != null ? " orders-block--pick" : ""}`}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}><h2 style={{ margin: 0 }}>{ordersTab === "history" ? "История" : "Мои заказы"}</h2><div style={{ display: "flex", alignItems: "center", gap: 6 }}><button type="button" className="link-btn" onClick={() => setOrdersCollapsed((v) => !v)}>{ordersCollapsed ? "Открыть" : "Закрыть"}</button><button type="button" className="link-btn" aria-label={ordersCollapsed ? "Развернуть" : "Свернуть"} onClick={() => setOrdersCollapsed((v) => !v)}>{ordersCollapsed ? "▲" : "▼"}</button></div></div> 
-          {!ordersCollapsed && (<>{ordersTab === "current" && meInfo?.table_no != null && (
+          {!ordersCollapsed && (<>{ordersTab !== "history" && <div style={{ marginBottom: 8 }}><GuestPrecheck token={session?.token} /></div>}
+        {ordersTab === "current" && meInfo?.table_no != null && (
           <div style={{ display: "flex", gap: 8, margin: "8px 0" }}>
             <button type="button" style={{ flex: 1, padding: "10px 12px", borderRadius: 10, fontWeight: 600, cursor: "pointer", border: "1px solid var(--accent)", background: ordersView === "mine" ? "var(--accent)" : "transparent", color: ordersView === "mine" ? "var(--bg)" : "var(--accent)" }} onClick={() => setOrdersView("mine")}>Мои песни</button>
             <button type="button" style={{ flex: 1, padding: "10px 12px", borderRadius: 10, fontWeight: 600, cursor: "pointer", border: "1px solid var(--accent)", background: ordersView === "table" ? "var(--accent)" : "transparent", color: ordersView === "table" ? "var(--bg)" : "var(--accent)" }} onClick={() => setOrdersView("table")}>Песни стола</button>
           </div>
         )}
-        <div style={{ display: "flex", gap: 8, alignItems: "flex-start", flexWrap: "wrap" }}>{ordersTab !== "history" && ordersView === "mine" && (<div style={{ flex: 1, minWidth: 0 }}><GuestPrecheck token={session?.token} /></div>)}
+        <div style={{ display: "flex", gap: 8, alignItems: "flex-start", flexWrap: "wrap" }}>
         
         {ordersTab !== "history" && ordersView === "mine" && orders.some((o) => o.status === "pending" || o.status === "queued") && (
           <button
