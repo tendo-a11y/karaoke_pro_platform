@@ -5665,7 +5665,7 @@ function GuestPrecheck({ token }) {
   return (
     <div className="guest-precheck">
       <button type="button" className="btn" disabled={busy} onClick={toggle}>
-        {open ? "Скрыть спетые песни" : "🧾 Смотреть спетые песни"}
+        {open ? "Скрыть спетые песни стола" : "🧾 Спетые песни стола"}
       </button>
       {open && (
         <div className="precheck">
