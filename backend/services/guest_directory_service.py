@@ -232,6 +232,7 @@ def get_guest_detail(club_id: int, guest_id: int) -> dict:
         "orders_month": entry["orders_month"],
         "vip_balance": float(vip.balance) if vip else None,
         "vip_cashback_percent": float(vip.cashback_percent) if vip else None,
+        "orders": [{"order_id": o.id, "song_title": o.song_title, "artist": o.artist, "table_no": o.table_no, "status": o.status, "created_at": o.created_at.isoformat() if o.created_at else None} for o in Order.query.filter(Order.club_id == club_id, Order.telegram_user_id == guest_id, Order.created_at >= since_month).order_by(Order.created_at.desc()).all()],
         "favorites": [f.to_dict() for f in favorites],
     }
 
