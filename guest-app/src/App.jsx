@@ -3902,6 +3902,7 @@ export default function App() {
   // и открывает "Мои заказы" — увидеть свою очередь прямо сейчас, а не
   // копаться в истории.
   const [ordersTab, setOrdersTab] = useState("current");
+  const [ordersView, setOrdersView] = useState("mine");
   // null = "Все", иначе количество дней (см. ORDER_HISTORY_PERIODS выше) —
   // старое: handlers/vip.py::vip_order_history, только для VIP; здесь
   // доступно всем ролям (аудит по "Фильтрация истории заказов"). Актуально
@@ -5435,7 +5436,13 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
           <div className={`profile-finance pick-scope${reorderPickedId != null ? " orders-block--pick" : ""}`}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}><h2 style={{ margin: 0 }}>{ordersTab === "history" ? "История" : "Мои заказы"}</h2><div style={{ display: "flex", alignItems: "center", gap: 6 }}><button type="button" className="link-btn" onClick={() => setOrdersCollapsed((v) => !v)}>{ordersCollapsed ? "Открыть" : "Закрыть"}</button><button type="button" className="link-btn" aria-label={ordersCollapsed ? "Развернуть" : "Свернуть"} onClick={() => setOrdersCollapsed((v) => !v)}>{ordersCollapsed ? "▲" : "▼"}</button></div></div> 
           {!ordersCollapsed && (<>{ordersTab !== "history" && <GuestPrecheck token={session?.token} />}
-        {ordersTab !== "history" && orders.some((o) => o.status === "pending" || o.status === "queued") && (
+        {ordersTab === "current" && meInfo?.table_no != null && (
+          <div style={{ display: "flex", gap: 12, margin: "8px 0" }}>
+            <button type="button" className={`link-btn${ordersView === "mine" ? " finder-modes__active" : ""}`} onClick={() => setOrdersView("mine")}>Мои</button>
+            <button type="button" className={`link-btn${ordersView === "table" ? " finder-modes__active" : ""}`} onClick={() => setOrdersView("table")}>Заказы стола</button>
+          </div>
+        )}
+        {ordersTab !== "history" && ordersView === "mine" && orders.some((o) => o.status === "pending" || o.status === "queued") && (
           <button
             type="button"
             className="link-btn bulk-cancel-btn"
@@ -5482,7 +5489,13 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
           </p>
         ) : (
           <ul className="order-list">
-            {orders.map((o) => (
+            {ordersTab === "current" && ordersView === "table" ? orders.map((o) => (
+              <li key={o.id} className={`order-row status-${o.status}`}>
+                <div className="order-row__song">🎵 {shortSongText(o.song_title)}</div>
+                {o.artist && <div className="order-row__artist">🎤 {o.artist}</div>}
+                {orderStatusLabel(o) && <div className="order-row__status">{orderStatusLabel(o)}</div>}
+              </li>
+            )) : orders.filter((o) => ordersTab !== "current" || ordersView !== "mine" || o.is_mine).map((o) => (
               <OrderRow
                 key={o.id}
                 order={o}
