@@ -5551,7 +5551,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
       {/* "Мои заказы / Избранное / История" (запрос 2026-10-28): над "Групповой стол". */}
       {showFullUi && (
       <div className="finder-modes">
-        <div className="finder-group finder-group--extra" style={{ display: "flex", flexDirection: "column", gap: 8, width: "100%" }}>
+        <div className="finder-group finder-group--extra" style={{ display: "flex", flexDirection: "column", gap: 8, width: "100%", boxSizing: "border-box", padding: 10, border: "1px solid var(--border)", borderRadius: 14, background: "var(--panel)" }}>
           {[
             { key: "orders", label: "Мои заказы" },
             { key: "fav", label: "Избранное" },
