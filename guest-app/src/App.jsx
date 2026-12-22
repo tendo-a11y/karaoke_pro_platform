@@ -5549,7 +5549,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
       {/* "Мои заказы / Избранное / История" (запрос 2026-10-28): над "Групповой стол". */}
       {showFullUi && (
       <div className="finder-modes">
-        <div className="finder-group finder-group--extra" style={{ display: "flex", flexDirection: "column", gap: 8, width: "100%", boxSizing: "border-box", padding: 10, border: "1px solid var(--border)", borderRadius: 14, background: "var(--panel)" }}>
+        <div className="finder-group finder-group--extra" style={{ display: "flex", flexDirection: "column", gap: 8, width: "100%", boxSizing: "border-box", padding: 6, border: "1px solid var(--border)", borderRadius: 12, background: "var(--panel)" }}>
           {[
             { key: "orders", label: "Мои заказы" },
             { key: "fav", label: "Избранное" },
@@ -5559,7 +5559,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
               key={b.key}
               type="button"
               className={`link-btn finder-modes__fav${orderExtra === b.key && b.key !== "orders" ? " finder-modes__active" : ""}`}
-              style={{ width: "100%", height: 56, flex: "0 0 auto", borderRadius: 12, whiteSpace: "normal", fontSize: 20, fontWeight: 700, lineHeight: 1.2, ...(b.key === "orders" ? { background: "var(--panel-alt)" } : b.key === "fav" ? { borderColor: "#ffb020", color: orderExtra === b.key ? "#1a1400" : "#ffb020", borderWidth: 2, background: orderExtra === b.key ? "#ffb020" : "transparent" } : b.key === "history" ? { borderColor: "#60a5fa", color: orderExtra === b.key ? "#06142e" : "#60a5fa", borderWidth: 2, background: orderExtra === b.key ? "#60a5fa" : "transparent" } : {}) }}
+              style={{ width: "100%", height: 40, flex: "0 0 auto", borderRadius: 10, whiteSpace: "normal", fontSize: 16, fontWeight: 700, lineHeight: 1.2, ...(b.key === "orders" ? { background: "var(--panel-alt)" } : b.key === "fav" ? { borderColor: "#ffb020", color: orderExtra === b.key ? "#1a1400" : "#ffb020", borderWidth: 2, background: orderExtra === b.key ? "#ffb020" : "transparent" } : b.key === "history" ? { borderColor: "#60a5fa", color: orderExtra === b.key ? "#06142e" : "#60a5fa", borderWidth: 2, background: orderExtra === b.key ? "#60a5fa" : "transparent" } : {}) }}
               onClick={() => {
                 if (b.key === "orders") setOrdersTab("current");
                 if (b.key === "history") setOrdersTab("history");
