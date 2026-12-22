@@ -1403,3 +1403,8 @@ button.step-blink-fill { animation: button-fill-blink 2s ease-in-out infinite; }
 
 /* Мои заказы открыты: остальные блоки формы закрыты (запрос 2026-12). */
 .order-form-panel--orders-focus > :not(.profile-finance) { display: none !important; }
+
+
+/* Кнопка «Закрыть» в «Мои заказы» мигает, пока блок открыт (запрос 2026-12). */
+.orders-close-blink { animation: ordersCloseBlink 1s ease-in-out infinite; }
+@keyframes ordersCloseBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
