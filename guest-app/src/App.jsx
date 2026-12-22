@@ -2927,7 +2927,7 @@ function ChatPanel({ token }) {
 // Технически сообщение всё равно uходит в ту же переписку ChatMessage,
 // что и обычный чат — чтобы у ведущего было одно место, где смотреть все
 // сообщения от гостя, см. KjChatPanel в kj-panel.
-function ScreenshotOrderPanel({ token, services, autoFocus, onFocused, onNeedGoogle }) {
+function ScreenshotOrderPanel({ token, services, autoFocus, onFocused, onNeedGoogle, onDone }) {
   const [pendingImage, setPendingImage] = useState(null);
   const [comment, setComment] = useState("");
   const [serviceId, setServiceId] = useState("");
@@ -3067,7 +3067,7 @@ function ScreenshotOrderPanel({ token, services, autoFocus, onFocused, onNeedGoo
             <div style={{ fontWeight: 700, fontSize: 18, marginBottom: 10 }}>✅ Ваш заказ отправлен</div>
             <div style={{ fontSize: 16, marginBottom: 16 }}>{sentLabel}</div>
             <div style={{ display: "flex", justifyContent: "flex-end" }}>
-              <button type="button" onClick={() => setSent(false)}>Понятно</button>
+              <button type="button" onClick={() => { setSent(false); if (onDone) onDone(); }}>Понятно</button>
             </div>
           </div>
         </div>
@@ -4808,7 +4808,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
             ← Назад
           </button>
         </header>
-        <ScreenshotOrderPanel token={session.token} services={services} onNeedGoogle={async () => { if (await googleGateDue()) { scheduleGoogleGate(); setGoogleGate("short"); return true; } return false; }} />
+        <ScreenshotOrderPanel token={session.token} services={services} onDone={() => setView("home")} onNeedGoogle={async () => { if (await googleGateDue()) { scheduleGoogleGate(); setGoogleGate("short"); return true; } return false; }} />
         <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 12, padding: "0 4px" }}>
           <button type="button" className="btn-link" onClick={() => setView("home")} style={{ background: "transparent", color: "var(--accent)", border: "1px solid var(--accent)", borderRadius: 999, padding: "6px 12px", fontSize: 13, fontWeight: 600, whiteSpace: "nowrap" }}>
             ← Назад
