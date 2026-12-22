@@ -853,7 +853,7 @@ function GuestMessageAlert({ socket, onOpen }) {
     return (
       <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.92)", zIndex: 9999, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 12 }}>
         <img src={alertMsg.image_data_url} alt="Скриншот от гостя" style={{ maxWidth: "100%", maxHeight: "78vh", objectFit: "contain", borderRadius: 8 }} />
-        <div style={{ color: "#fff", margin: "12px 0", fontSize: 16, textAlign: "center" }}>Скриншот от гостя ({who}){alertMsg.message_text ? ": " + alertMsg.message_text : ""}</div>
+        <div style={{ color: "#fff", margin: "12px 0", fontSize: 16, textAlign: "center" }}>Скриншот от гостя ({who})</div>
         <div style={{ display: "flex", gap: 12 }}>
           <button type="button" onClick={() => { setAlertMsg(null); onOpen(); }}>Открыть чат</button>
           <button type="button" onClick={() => setAlertMsg(null)}>Закрыть</button>
@@ -6678,14 +6678,14 @@ export default function App() {
       if (message.from_guest) {
         setHasNewMessages(true);
         setGuestChatUnread(true);
-        pushPopup({
+        if (!message.image_data_url) pushPopup({
           key: `chat-${message.id}`,
           kind: "chat",
           text: message.message_text,
           hasImage: Boolean(message.image_data_url),
           table: message.table_no,
         });
-        notifyBrowser(
+        if (!message.image_data_url) notifyBrowser(
           message.table_no ? `Сообщение от гостя, стол ${tableLabel(message.table_no)}` : "Сообщение от гостя",
           message.message_text || (message.image_data_url ? "Фото" : ""),
           `chat-${message.id}`
