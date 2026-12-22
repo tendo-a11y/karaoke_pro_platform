@@ -5047,6 +5047,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
       )}
 
       {showFullUi && !limitedView && <AddToHomeScreenHint />}<OfflineBanner />
+      <WhatsNewBox />
             {submitOk != null && (
         <>
           <div style={ORDER_OK_OVERLAY} />
@@ -5845,6 +5846,26 @@ function TableClosedBanner({ tableNo, enabled, signal }) {
         <button type="button" style={{ display: "block", width: "100%", padding: "16px", borderRadius: 12, border: "none", fontWeight: 800, fontSize: 20, marginTop: 12, color: "#fff", background: "#111827", cursor: "pointer" }} onClick={() => setShow(false)}>ОК</button>
       </section>
     </>
+  );
+}
+
+const WHATS_NEW = [
+  { date: "2026-12-22", text: "Если стол закрыли, появится окно «Ваш стол закрыт». Нажмите ОК и выберите стол заново." },
+  { date: "2026-12-22", text: "После заказа по скриншоту появляется окно «Ваш заказ отправлен». Нажмите ОК." },
+  { date: "2026-12-22", text: "«Удалить все не спетые» удаляет все ваши неспетые заказы сразу." },
+];
+
+function WhatsNewBox() {
+  const cut = Date.now() - 14 * 24 * 60 * 60 * 1000;
+  const items = WHATS_NEW.filter((x) => new Date(x.date + "T00:00:00").getTime() >= cut);
+  if (!items.length) return null;
+  return (
+    <div style={{ margin: "8px 0", padding: 10, borderRadius: 10, border: "1px solid #ffb020", background: "#242835", fontSize: 14 }}>
+      <b>🆕 Что нового</b>
+      {items.map((x, i) => (
+        <div key={i} style={{ marginTop: 6 }}>• {x.text}</div>
+      ))}
+    </div>
   );
 }
 
