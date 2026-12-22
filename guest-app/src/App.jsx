@@ -5550,6 +5550,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
               key={b.key}
               type="button"
               className={`link-btn finder-modes__fav${orderExtra === b.key ? " finder-modes__active" : ""}`}
+              style={b.key === "orders" ? { width: 120, height: 120, flex: "0 0 auto", borderRadius: 14, whiteSpace: "normal", fontSize: 17, fontWeight: 700, lineHeight: 1.2 } : undefined}
               onClick={() => {
                 if (b.key === "orders") setOrdersTab("current");
                 if (b.key === "history") setOrdersTab("history");
