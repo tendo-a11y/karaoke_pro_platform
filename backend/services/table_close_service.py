@@ -715,7 +715,7 @@ def approve_request(request_id: int, kj, hide_receipt: bool) -> DecisionResult:
     # (member_guest_id_ints собран ДО удаления TableGroupMember выше, пока
     # список ещё доступен).
     for guest_id in member_guest_id_ints:
-        guest_status_service.set_table(req.club_id, guest_id, None)
+        guest_status_service.mark_removed_from_table(req.club_id, guest_id)
 
     return DecisionResult(outcome="ok", request=req, closed_orders=closed_orders)
 
@@ -817,7 +817,7 @@ def close_table_directly(club_id: int, table_no: int, kj, hide_receipt: bool) ->
     # стол гостя, который видит его собственная карточка) оставался бы
     # указывать на уже закрытый стол до следующего входа гостя через Google.
     for guest_id in member_guest_id_ints:
-        guest_status_service.set_table(club_id, guest_id, None)
+        guest_status_service.mark_removed_from_table(club_id, guest_id)
 
     return DecisionResult(outcome="ok", request=req, closed_orders=closed_orders)
 
