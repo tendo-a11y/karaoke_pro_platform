@@ -3062,7 +3062,7 @@ function ScreenshotOrderPanel({ token, services, autoFocus, onFocused, onNeedGoo
       </p>
       {error && <div className="banner banner--error">{error}</div>}
       {sent && !pendingImage && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.97)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
           <div style={{ background: "#1d1f25", color: "#fff", border: "2px solid #22c55e", borderRadius: 12, padding: 20, maxWidth: 420, width: "100%" }}>
             <div style={{ fontWeight: 700, fontSize: 18, marginBottom: 10 }}>✅ Ваш заказ отправлен</div>
             <div style={{ fontSize: 16, marginBottom: 16 }}>{sentLabel}</div>
@@ -3080,7 +3080,7 @@ function ScreenshotOrderPanel({ token, services, autoFocus, onFocused, onNeedGoo
           </button>
         </div>
       )}
-      {(!pendingImage || view === "shot") && (<label className={`profile-photo-upload screenshot-pick${!busy && !pendingImage ? " screenshot-pick--blink" : ""}`}>
+      {(!pendingImage || view === "shot") && (<label className={`profile-photo-upload screenshot-pick${!busy && !pendingImage && !sent ? " screenshot-pick--blink" : ""}`}>
         {busy ? "Загружаем…" : pendingImage ? "Заменить скриншот / фото" : "📷 Выберите скриншот / Фото"}
         <input
           type="file"
