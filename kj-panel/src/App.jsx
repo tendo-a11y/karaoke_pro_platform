@@ -2608,10 +2608,28 @@ function KjChatPanel({ token, clubId, socket }) {
 
   if (threadList.length === 0) return null;
 
+  async function handleClearAll() {
+    if (!window.confirm("Очистить все чаты? Удалится вся переписка со всеми гостями, включая скриншоты. Это действие нельзя отменить.")) return;
+    setClearing(true);
+    setSendError(null);
+    try {
+      await api.clearAllChats(token, clubId);
+      setMessages([]);
+      setSelectedGuestId(null);
+    } catch (err) {
+      window.alert(err instanceof ApiError ? err.message : String(err));
+    } finally {
+      setClearing(false);
+    }
+  }
+
   if (selectedGuestId == null) {
     return (
       <section className="order-change-requests-panel">
         <h2>💬 Сообщения от гостей ({threadList.length})</h2>
+        <button type="button" className="btn-link btn-link--danger" disabled={clearing} onClick={handleClearAll} style={{ marginBottom: 8 }}>
+          {clearing ? "Очищаем…" : "🗑 Очистить все чаты"}
+        </button>
         <ul className="vip-list">
           {threadList.map((t) => (
             <li key={t.guestId} className="vip-row" style={{ borderLeft: `4px solid ${chatColorFor(t.guestId)}`, paddingLeft: 8 }}>
