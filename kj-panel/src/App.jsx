@@ -2627,7 +2627,7 @@ function KjChatPanel({ token, clubId, socket }) {
     return (
       <section className="order-change-requests-panel">
         <h2>💬 Сообщения от гостей ({threadList.length})</h2>
-        <button type="button" className="btn-link btn-link--danger" disabled={clearing} onClick={handleClearAll} style={{ marginBottom: 8 }}>
+        <button type="button" className="btn-link btn-link--danger" disabled={clearing} onClick={handleClearAll} style={{ display: "block", marginLeft: "auto", marginBottom: 8 }}>
           {clearing ? "Очищаем…" : "🗑 Очистить все чаты"}
         </button>
         <ul className="vip-list">
