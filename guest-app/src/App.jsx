@@ -4769,7 +4769,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
             <>
               <div style={REMOVED_NOTICE_OVERLAY} />
               <section role="alert" style={REMOVED_NOTICE_BOX}>
-                <p style={{ margin: 0 }}>🚪 Вы сняты со стола. Войдите заново.</p>
+                <p style={{ margin: 0 }}>🔒 Ваш стол закрыт. Нажмите ОК, чтобы выбрать стол заново.</p>
                 <button type="button" style={REMOVED_NOTICE_BTN} onClick={() => setRemovedNoticeClosed(true)}>ОК</button>
               </section>
             </>
