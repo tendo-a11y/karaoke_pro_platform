@@ -675,6 +675,18 @@ def clear_chat(club_id, telegram_user_id):
     return api_ok({"cleared": True})
 
 
+@bp.delete("/chat/<int:club_id>/all")
+@require_kj
+def clear_all_chats(club_id):
+    """Кнопка "Очистить все чаты": удаляет всю переписку всех гостей клуба."""
+    denied = _ensure_own_club(club_id)
+    if denied:
+        return denied
+    ChatMessage.query.filter_by(club_id=club_id).delete()
+    db.session.commit()
+    return api_ok({"cleared": True})
+
+
 @bp.get("/admin-messages/<int:club_id>")
 @require_kj
 def list_admin_messages(club_id):
