@@ -3076,7 +3076,7 @@ function ScreenshotOrderPanel({ token, services, autoFocus, onFocused, onNeedGoo
           }}
         />
       </label>
-      <div className="finder-modes" role="group" aria-label="Что нужно">
+      {pendingImage && (<div className="finder-modes" role="group" aria-label="Что нужно" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
         {karaokeSvc && (
           <button ref={karaokeBtnRef} type="button" className={`link-btn${serviceId === String(karaokeSvc.id) ? " finder-modes__active" : ""}`} style={{ borderColor: "#ffb020", color: "#ffb020", borderWidth: 2 }} disabled={busy || !pendingImage} onClick={() => handlePick(karaokeSvc.id, `🎤 Петь караоке — ${karaokeSvc.price} лей`)}>
             🎤 Петь караоке — {karaokeSvc.price} лей
@@ -3087,7 +3087,7 @@ function ScreenshotOrderPanel({ token, services, autoFocus, onFocused, onNeedGoo
             🎧 Слушать музыку — {listenSvc.price} лей
           </button>
         )}
-      </div>
+      </div>)}
       {pointing && pointBox ? (
         <div className="guide-finger" style={{ left: pointBox.left, top: pointBox.top }} aria-hidden="true">👆</div>
       ) : null}
