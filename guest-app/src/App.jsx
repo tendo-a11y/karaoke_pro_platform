@@ -3078,12 +3078,12 @@ function ScreenshotOrderPanel({ token, services, autoFocus, onFocused, onNeedGoo
       </label>
       {pendingImage && (<div className="finder-modes" role="group" aria-label="Что нужно" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
         {karaokeSvc && (
-          <button ref={karaokeBtnRef} type="button" className={`link-btn${serviceId === String(karaokeSvc.id) ? " finder-modes__active" : ""}`} style={{ borderColor: "#ffb020", color: "#ffb020", borderWidth: 2, borderRadius: 8 }} disabled={busy || !pendingImage} onClick={() => handlePick(karaokeSvc.id, `🎤 Петь караоке — ${karaokeSvc.price} лей`)}>
+          <button ref={karaokeBtnRef} type="button" className={`link-btn${serviceId === String(karaokeSvc.id) ? " finder-modes__active" : ""}`} style={{ borderColor: "#ffb020", color: "#ffb020", borderWidth: 2, borderRadius: 8, fontSize: 18, minHeight: 60, padding: "10px 12px", lineHeight: 1.25 } disabled={busy || !pendingImage} onClick={() => handlePick(karaokeSvc.id, `🎤 Петь караоке — ${karaokeSvc.price} лей`)}>
             🎤 Петь караоке — {karaokeSvc.price} лей
           </button>
         )}
         {listenSvc && (
-          <button ref={listenBtnRef} type="button" className={`link-btn${serviceId === String(listenSvc.id) ? " finder-modes__active" : ""}`} style={{ borderColor: "#60a5fa", color: "#60a5fa", borderWidth: 2, borderRadius: 8 }} disabled={busy || !pendingImage} onClick={() => handlePick(listenSvc.id, `🎧 Слушать музыку — ${listenSvc.price} лей`)}>
+          <button ref={listenBtnRef} type="button" className={`link-btn${serviceId === String(listenSvc.id) ? " finder-modes__active" : ""}`} style={{ borderColor: "#60a5fa", color: "#60a5fa", borderWidth: 2, borderRadius: 8, fontSize: 18, minHeight: 60, padding: "10px 12px", lineHeight: 1.25 } disabled={busy || !pendingImage} onClick={() => handlePick(listenSvc.id, `🎧 Слушать музыку — ${listenSvc.price} лей`)}>
             🎧 Слушать музыку — {listenSvc.price} лей
           </button>
         )}
