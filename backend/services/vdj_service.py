@@ -276,23 +276,14 @@ def cancel_all_unplayed_by_guest(guest_id: int, club_id: int) -> list:
     (места 1 и 2 — то, что играет следующим или стоит в приоритете).
     Возвращает список реально отменённых заказов.
     """
-    from services.table_board_service import table_queue_orders  # ленивый импорт: круговая зависимость
-
     candidates = Order.query.filter(
         Order.club_id == club_id,
         Order.telegram_user_id == guest_id,
         Order.status.in_(CANCELABLE_BY_GUEST_STATUSES),
     ).all()
 
-    protected_by_table = {}
     removed = []
     for order in candidates:
-        if order.table_no is not None:
-            if order.table_no not in protected_by_table:
-                head = table_queue_orders(club_id, order.table_no)[:2]
-                protected_by_table[order.table_no] = {o.id for o in head}
-            if order.id in protected_by_table[order.table_no]:
-                continue
         if get_pending_change_request(order.id) is not None:
             continue
         order.status = STATUS_REJECTED
