@@ -849,6 +849,18 @@ function GuestMessageAlert({ socket, onOpen }) {
   }, [socket]);
   if (!alertMsg) return null;
   const who = alertMsg.table_no ? `стол ${tableLabel(alertMsg.table_no)}` : "гость";
+  if (alertMsg.image_data_url) {
+    return (
+      <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.92)", zIndex: 9999, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 12 }}>
+        <img src={alertMsg.image_data_url} alt="Скриншот от гостя" style={{ maxWidth: "100%", maxHeight: "78vh", objectFit: "contain", borderRadius: 8 }} />
+        <div style={{ color: "#fff", margin: "12px 0", fontSize: 16, textAlign: "center" }}>Скриншот от гостя ({who}){alertMsg.message_text ? ": " + alertMsg.message_text : ""}</div>
+        <div style={{ display: "flex", gap: 12 }}>
+          <button type="button" onClick={() => { setAlertMsg(null); onOpen(); }}>Открыть чат</button>
+          <button type="button" onClick={() => setAlertMsg(null)}>Закрыть</button>
+        </div>
+      </div>
+    );
+  }
   return (
     <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
       <div style={{ background: "#1d1f25", color: "#fff", border: "2px solid #ffb020", borderRadius: 12, padding: 20, maxWidth: 420, width: "100%" }}>
