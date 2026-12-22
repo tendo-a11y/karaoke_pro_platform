@@ -3063,11 +3063,11 @@ function ScreenshotOrderPanel({ token, services, autoFocus, onFocused, onNeedGoo
       {error && <div className="banner banner--error">{error}</div>}
       {sent && !pendingImage && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.97)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
-          <div style={{ background: "#1d1f25", color: "#fff", border: "2px solid #22c55e", borderRadius: 12, padding: 20, maxWidth: 420, width: "100%" }}>
-            <div style={{ fontWeight: 700, fontSize: 18, marginBottom: 10 }}>✅ Ваш заказ отправлен</div>
-            <div style={{ fontSize: 16, marginBottom: 16 }}>{sentLabel}</div>
-            <div style={{ display: "flex", justifyContent: "flex-end" }}>
-              <button type="button" onClick={() => { setSent(false); if (onDone) onDone(); }}>Понятно</button>
+          <div style={{ background: "#1d1f25", color: "#fff", border: "3px solid #22c55e", borderRadius: 16, padding: 32, maxWidth: 480, width: "100%", textAlign: "center" }}>
+            <div style={{ fontWeight: 800, fontSize: 30, marginBottom: 16, color: "#22c55e" }}>✅ Ваш заказ отправлен</div>
+            <div style={{ fontSize: 22, fontWeight: 700, marginBottom: 24 }}>{sentLabel}</div>
+            <div style={{ display: "flex", justifyContent: "center" }}>
+              <button type="button" style={{ fontSize: 22, fontWeight: 800, padding: "14px 40px", borderRadius: 12, minWidth: 180 }} onClick={() => { setSent(false); if (onDone) onDone(); }}>ОК</button>
             </div>
           </div>
         </div>
@@ -4808,7 +4808,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
             ← Назад
           </button>
         </header>
-        <ScreenshotOrderPanel token={session.token} services={services} onDone={() => setView("home")} onNeedGoogle={async () => { if (await googleGateDue()) { scheduleGoogleGate(); setGoogleGate("short"); return true; } return false; }} />
+        <ScreenshotOrderPanel token={session.token} services={services} onDone={() => { setView("home"); setOrdersCollapsed(false); setOrderExtra("orders"); }} onNeedGoogle={async () => { if (await googleGateDue()) { scheduleGoogleGate(); setGoogleGate("short"); return true; } return false; }} />
         <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 12, padding: "0 4px" }}>
           <button type="button" className="btn-link" onClick={() => setView("home")} style={{ background: "transparent", color: "var(--accent)", border: "1px solid var(--accent)", borderRadius: 999, padding: "6px 12px", fontSize: 13, fontWeight: 600, whiteSpace: "nowrap" }}>
             ← Назад
