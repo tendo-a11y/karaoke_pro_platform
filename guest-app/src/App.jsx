@@ -4626,7 +4626,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
   // если это не первая или вторая песня"): гость удаляет все свои не спетые
   // заказы сразу. Первые две песни стола сервер не трогает.
   async function handleCancelUnplayed() {
-    if (!window.confirm("Удалить ваши неспетые песни? Песни, которые стоят первыми в очереди стола, останутся.")) return;
+    if (!window.confirm("Удалить все ваши неспетые песни?")) return;
     if (!window.confirm("Точно удалить? Это действие нельзя отменить. Неспетые песни будут удалены.")) return;
     setBulkCancelBusy(true);
     setCancelError(null);
@@ -4636,7 +4636,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
       setBulkCancelInfo(
         data && data.cancelled
           ? `Удалено песен: ${data.cancelled}`
-          : "Удалять нечего: первые две песни стола не удаляются"
+          : "Удалять нечего: неспетых песен нет"
       );
       await refreshOrders();
     } catch (err) {
