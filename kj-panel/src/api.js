@@ -151,6 +151,8 @@ export const api = {
   // backend/routes/kj.py::delete_chat_message/clear_chat.
   deleteChatMessage: (token, messageId) =>
     request(`/api/kj/chat/${messageId}`, { method: "DELETE", token }),
+  clearAllChats: (token, clubId) =>
+    request(`/api/kj/chat/${clubId}/all`, { method: "DELETE", token }),
   clearChat: (token, clubId, telegramUserId) =>
     request(`/api/kj/chat/${clubId}/${telegramUserId}`, { method: "DELETE", token }),
   // ДОБАВЛЕНО (2026-10-03, запрос пользователя "в админке есть панель
