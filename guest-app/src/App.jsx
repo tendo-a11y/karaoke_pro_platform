@@ -5435,7 +5435,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
         )}
         {showFullUi && !limitedView && (orderExtra === "orders" || orderExtra === "history") ? (
           <div className={`profile-finance pick-scope${reorderPickedId != null ? " orders-block--pick" : ""}`}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}><h2 style={{ margin: 0 }}>{ordersTab === "history" ? "История" : "Мои заказы"}</h2><div style={{ display: "flex", alignItems: "center", gap: 6 }}><button type="button" className="link-btn" onClick={() => setOrdersCollapsed((v) => !v)}>{ordersCollapsed ? "Открыть" : "Закрыть"}</button><button type="button" className="link-btn" aria-label={ordersCollapsed ? "Развернуть" : "Свернуть"} onClick={() => setOrdersCollapsed((v) => !v)}>{ordersCollapsed ? "▲" : "▼"}</button></div></div> 
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}><h2 style={{ margin: 0 }}>{ordersTab === "history" ? "История" : "Мои заказы"}</h2><div style={{ display: "flex", alignItems: "center", gap: 6 }}><button type="button" className={`link-btn${ordersCollapsed ? "" : " orders-close-blink"}`} onClick={() => setOrdersCollapsed((v) => !v)}>{ordersCollapsed ? "Открыть" : "Закрыть"}</button><button type="button" className="link-btn" aria-label={ordersCollapsed ? "Развернуть" : "Свернуть"} onClick={() => setOrdersCollapsed((v) => !v)}>{ordersCollapsed ? "▲" : "▼"}</button></div></div> 
           {!ordersCollapsed && (<>{ordersTab === "current" && meInfo?.table_no != null && (
           <div style={{ display: "flex", gap: 8, margin: "8px 0", alignItems: "flex-start" }}>
             <div style={{ flex: 1, minWidth: 0 }}>
