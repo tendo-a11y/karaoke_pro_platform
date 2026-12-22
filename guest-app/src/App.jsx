@@ -5454,7 +5454,6 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
             <button type="button" style={{ flex: 1, padding: "10px 12px", borderRadius: 10, fontWeight: 600, cursor: "pointer", border: "1px solid var(--accent)", background: ordersView === "table" ? "var(--accent)" : "transparent", color: ordersView === "table" ? "var(--bg)" : "var(--accent)" }} onClick={() => setOrdersView("table")}>Песни стола</button>
           </div>
         )}
-                <button type="button" className="link-btn" style={{ width: "100%", height: 44, borderRadius: 10, border: "1px solid var(--border)", background: "var(--panel-alt)", color: "var(--text)", fontWeight: 600, cursor: "pointer", marginBottom: 8 }} onClick={() => setOrdersCollapsed(true)}>Закрыть</button>
                 {bulkCancelInfo && <div className="empty-hint">{bulkCancelInfo}</div>}
         {ordersTab === "history" && (
           <ClearStatsControl
@@ -5541,7 +5540,6 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
             {bulkCancelBusy ? "Удаляем…" : "🗑 Удалить неспетые песни"}
           </button>
         )}
-        <button type="button" className="link-btn" style={{ width: "100%", height: 44, borderRadius: 10, border: "1px solid var(--border)", background: "var(--panel-alt)", color: "var(--text)", fontWeight: 600, cursor: "pointer", marginTop: 10 }} onClick={() => setOrdersCollapsed(true)}>Закрыть</button>
         </div>
           </>)}
           </div>
