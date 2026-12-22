@@ -2935,13 +2935,10 @@ function ScreenshotOrderPanel({ token, services, autoFocus, onFocused, onNeedGoo
   const [error, setError] = useState(null);
   const [sent, setSent] = useState(false);
   const sectionRef = useRef(null);
-  // Фото выбрано: 5 сек показываем панель со скриншотом; потом панель закрывается, появляются "Петь"/"Слушать" и "Назад".
+  // Фото выбрано: сразу показываем выбор "Петь"/"Слушать" и кнопку "Назад" над ними (назад — панель со скриншотом).
   const [view, setView] = useState("shot");
   useEffect(() => {
-    if (!pendingImage) return undefined;
-    setView("shot");
-    const t = setTimeout(() => setView("choose"), 5000);
-    return () => clearTimeout(t);
+    if (pendingImage) setView("choose");
   }, [pendingImage]);
   // Два понятных варианта вместо списка категорий (запрос 2026-11): петь караоке — 35 лей, слушать музыку — 100 лей.
   const karaokeSvc = services.find((c) => c.name === "KARAOKE" || c.description === "Обычное караоке") || null;
@@ -3084,6 +3081,7 @@ function ScreenshotOrderPanel({ token, services, autoFocus, onFocused, onNeedGoo
           }}
         />
       </label>)}
+      {pendingImage && view === "choose" && (<button type="button" className="link-btn" style={{ width: "100%", minHeight: 48, borderColor: "#ffb020", color: "#ffb020", borderWidth: 2, borderRadius: 8, fontSize: 16, fontWeight: 700 }} onClick={() => setView("shot")}>← Назад</button>)}
       {pendingImage && view === "choose" && (<div className="finder-modes" role="group" aria-label="Что нужно" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
         {karaokeSvc && (
           <button ref={karaokeBtnRef} type="button" className={`link-btn${serviceId === String(karaokeSvc.id) ? " finder-modes__active" : ""}`} style={{ borderColor: "#ffb020", color: "#ffb020", borderWidth: 2, borderRadius: 8, fontSize: 18, minHeight: 60, padding: "10px 12px", lineHeight: 1.25 }} disabled={busy || !pendingImage} onClick={() => handlePick(karaokeSvc.id, `🎤 Петь караоке — ${karaokeSvc.price} лей`)}>
@@ -3096,7 +3094,6 @@ function ScreenshotOrderPanel({ token, services, autoFocus, onFocused, onNeedGoo
           </button>
         )}
       </div>)}
-      {pendingImage && view === "choose" && (<button type="button" className="link-btn" style={{ width: "100%", minHeight: 56, borderColor: "#ffb020", color: "#ffb020", borderWidth: 2, borderRadius: 8, fontSize: 18, fontWeight: 700 }} onClick={() => setView("shot")}>← Назад</button>)}
       {pointing && pointBox ? (
         <div className="guide-finger" style={{ left: pointBox.left, top: pointBox.top }} aria-hidden="true">👆</div>
       ) : null}
