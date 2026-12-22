@@ -139,7 +139,7 @@ def close_table(club_id: int, guest_id: int, kj) -> dict:
 
     closed_orders = close_table_orders(club_id, table_no) if table_no is not None else []
 
-    status = set_table(club_id, guest_id, None)
+    status = mark_removed_from_table(club_id, guest_id)
 
     return {"status": status, "closed_orders": closed_orders}
 
