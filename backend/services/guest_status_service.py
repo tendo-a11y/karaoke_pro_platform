@@ -74,7 +74,9 @@ def clear_all_tables(club_id: int) -> None:
     постоянного профиля, значит экран выбора стола показывается им и без
     этого (см. App.jsx::activated).
     """
-    GuestStatus.query.filter_by(club_id=club_id).update({"table_no": None})
+    GuestStatus.query.filter(GuestStatus.club_id == club_id, GuestStatus.table_no.isnot(None)).update(
+        {"table_no": None, "table_removed_at": _utcnow()}, synchronize_session=False
+    )
     db.session.commit()
 
 
