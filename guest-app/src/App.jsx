@@ -5545,7 +5545,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
             { key: "orders", label: "Мои заказы" },
             { key: "fav", label: "Избранное" },
             { key: "history", label: "История" },
-          ].filter((b) => !limitedView && (!!meInfo.has_permanent_profile || (b.key !== "fav" && b.key !== "history"))).map((b) => (
+          ].filter((b) => !limitedView && (!!meInfo.has_permanent_profile || (b.key !== "fav" && b.key !== "history")) && !(b.key === "orders" && orderExtra === "orders" && !ordersCollapsed)).map((b) => (
             <button
               key={b.key}
               type="button"
