@@ -5561,7 +5561,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
               key={b.key}
               type="button"
               className={`link-btn finder-modes__fav${orderExtra === b.key && b.key !== "orders" ? " finder-modes__active" : ""}`}
-              style={{ width: "100%", height: 56, flex: "0 0 auto", borderRadius: 12, whiteSpace: "normal", fontSize: 20, fontWeight: 700, lineHeight: 1.2, ...(b.key === "orders" ? { background: "var(--panel-alt)" } : b.key === "fav" ? { borderColor: "#ffb020", color: "#ffb020", borderWidth: orderExtra === b.key ? 3 : 2, background: orderExtra === b.key ? "var(--panel-alt)" : "transparent" } : b.key === "history" ? { borderColor: "#60a5fa", color: "#60a5fa", borderWidth: orderExtra === b.key ? 3 : 2, background: orderExtra === b.key ? "var(--panel-alt)" : "transparent" } : {}) }}
+              style={{ width: "100%", height: 56, flex: "0 0 auto", borderRadius: 12, whiteSpace: "normal", fontSize: 20, fontWeight: 700, lineHeight: 1.2, ...(b.key === "orders" ? { background: "var(--panel-alt)" } : b.key === "fav" ? { borderColor: "#ffb020", color: orderExtra === b.key ? "#1a1400" : "#ffb020", borderWidth: 2, background: orderExtra === b.key ? "#ffb020" : "transparent" } : b.key === "history" ? { borderColor: "#60a5fa", color: orderExtra === b.key ? "#06142e" : "#60a5fa", borderWidth: 2, background: orderExtra === b.key ? "#60a5fa" : "transparent" } : {}) }}
               onClick={() => {
                 if (b.key === "orders") setOrdersTab("current");
                 if (b.key === "history") setOrdersTab("history");
