@@ -1399,3 +1399,7 @@ button.step-blink-fill { animation: button-fill-blink 2s ease-in-out infinite; }
 .order-list .order-row__status { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 176, 32, 0.14); color: var(--accent); font-size: 12px; font-weight: 600; }
 .order-list .order-row.status-queued .order-row__status, .order-list .order-row.status-completed .order-row__status { background: rgba(47, 191, 113, 0.16); color: var(--ok); }
 .order-list .order-row.status-error .order-row__status { background: rgba(229, 72, 77, 0.16); color: var(--danger); }
+
+
+/* Мои заказы открыты: остальные блоки формы закрыты (запрос 2026-12). */
+.order-form-panel--orders-focus > :not(.profile-finance) { display: none !important; }
