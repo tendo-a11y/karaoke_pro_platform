@@ -2934,6 +2934,7 @@ function ScreenshotOrderPanel({ token, services, autoFocus, onFocused, onNeedGoo
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [sent, setSent] = useState(false);
+  const [sentLabel, setSentLabel] = useState("");
   const sectionRef = useRef(null);
   // Фото выбрано: сразу показываем выбор "Петь"/"Слушать" и кнопку "Назад" над ними (назад — панель со скриншотом).
   const [view, setView] = useState("shot");
@@ -3045,6 +3046,7 @@ function ScreenshotOrderPanel({ token, services, autoFocus, onFocused, onNeedGoo
       setComment("");
       setServiceId("");
       setSent(true);
+      setSentLabel(label);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : String(err));
     } finally {
@@ -3059,7 +3061,7 @@ function ScreenshotOrderPanel({ token, services, autoFocus, onFocused, onNeedGoo
         Пришлите скриншот нужной песни (например, из Shazam, Spotify или ВКонтакте) — ведущий посмотрит и оформит заказ сам.
       </p>
       {error && <div className="banner banner--error">{error}</div>}
-      {sent && !pendingImage && <p className="empty-hint">Скриншот отправлен ведущему ✅</p>}
+      {sent && !pendingImage && <div className="banner banner--ok">✅ Ваш заказ отправлен: {sentLabel}</div>}
       {pendingImage && view === "shot" && (
         <div className="chat-attachment-preview">
           <img src={pendingImage} alt="" className="chat-attachment-preview__image" />
