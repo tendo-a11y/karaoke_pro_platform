@@ -200,11 +200,15 @@ function QueueTable({ queue, token, clubId }) {
       const sr = dz.firstElementChild ? dz.firstElementChild.getBoundingClientRect() : d;
       let left;
       let width;
-      if (word) {
-        const w = word.getBoundingClientRect();
+      const w = word ? word.getBoundingClientRect() : null;
+      if (w && w.width > 0) {
         left = w.left - sr.left;
         width = w.width;
       } else {
+        if (!firstRow) {
+          setNewHelpPos(null);
+          return;
+        }
         left = firstRow.getBoundingClientRect().right - sr.left - 40;
         width = 36;
       }
@@ -422,6 +426,17 @@ function QueueTable({ queue, token, clubId }) {
   return (
     <div className="queue-dropzone" ref={dropzoneRef}>
       <div style={{ height: 26, marginBottom: 6 }} />
+      {newHelpPos && (
+        <button
+          type="button"
+          className="queue-new-help__btn"
+          title="Что такое «Новинка»?"
+          onClick={() => setNewSongHelpOpen(true)}
+          style={{ position: "absolute", top: 2, left: newHelpPos.left + newHelpPos.width / 2, transform: "translateX(-50%)", height: 22, minWidth: 30, padding: "0 8px", border: "1px solid #f5a623", borderRadius: 6, background: "transparent", color: "#f5a623", fontSize: 14, lineHeight: "20px", zIndex: 5 }}
+        >
+          ❓
+        </button>
+      )}
       {newSongHelpOpen && (
         <div className="service-card-overlay" onClick={() => setNewSongHelpOpen(false)}>
           <div className="service-card" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
@@ -482,9 +497,6 @@ function QueueTable({ queue, token, clubId }) {
                     }`}
                     style={{ position: "relative", display: "inline-block" }}
                   >
-                  {idx === queue.findIndex((q) => q.song_title) && (
-                    <button type="button" className="queue-new-help__btn" title="Что такое «Новинка»?" style={{ position: "absolute", left: 0, right: 0, bottom: "100%", marginBottom: 2, height: 22, width: "100%", transform: "none", top: "auto", border: "1px solid #f5a623", borderRadius: 6, padding: 0, background: "transparent", color: "#f5a623", textAlign: "center", zIndex: 5 }} onClick={() => setNewSongHelpOpen(true)}>❓</button>
-                  )}
                     Новинка
                   </span>
                 </label>
