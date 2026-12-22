@@ -7035,16 +7035,18 @@ export default function App() {
           </section>
 
           <section>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 16 }}>
               <h2 style={{ margin: 0 }}>Активная очередь VirtualDJ</h2>
-              <div style={{ border: "1px solid #ccc", borderRadius: 8, padding: "8px 12px", display: "flex", flexDirection: "column", gap: 6 }}>
+              <div style={{ border: "1px solid #ccc", borderRadius: 8, padding: "10px 16px", display: "flex", flexDirection: "column", gap: 8, flex: "1 1 460px", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", whiteSpace: "normal" }}>
                 {/* Ежедневные настройки клуба. Постоянные — в «Настройка клуба». */}
                 <div style={{ fontWeight: 600 }}>Ежедневные настройки клуба</div>
                 <GuestQueueToggle token={token} clubId={me.club_id} />
                 <GroupApprovalToggle token={token} clubId={me.club_id} />
               </div>
             </div>
-            <QueueTable queue={queue} token={token} clubId={me.club_id} />
+            <div style={{ marginTop: 8 }}>
+              <QueueTable queue={queue} token={token} clubId={me.club_id} />
+            </div>
           </section>
         </main>
       )}
