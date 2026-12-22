@@ -4808,7 +4808,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
             ← Назад
           </button>
         </header>
-        <ScreenshotOrderPanel token={session.token} services={services} onDone={() => { setView("home"); setOrderExtra(null); }} onNeedGoogle={async () => { if (await googleGateDue()) { scheduleGoogleGate(); setGoogleGate("short"); return true; } return false; }} />
+        <ScreenshotOrderPanel token={session.token} services={services} onDone={() => { setView("home"); setOrderExtra(null); setSearchStyle("simple"); }} onNeedGoogle={async () => { if (await googleGateDue()) { scheduleGoogleGate(); setGoogleGate("short"); return true; } return false; }} />
         <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 12, padding: "0 4px" }}>
           <button type="button" className="btn-link" onClick={() => setView("home")} style={{ background: "transparent", color: "var(--accent)", border: "1px solid var(--accent)", borderRadius: 999, padding: "6px 12px", fontSize: 13, fontWeight: 600, whiteSpace: "nowrap" }}>
             ← Назад
