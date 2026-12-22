@@ -5858,13 +5858,34 @@ const WHATS_NEW = [
 function WhatsNewBox() {
   const cut = Date.now() - 14 * 24 * 60 * 60 * 1000;
   const items = WHATS_NEW.filter((x) => new Date(x.date + "T00:00:00").getTime() >= cut);
-  if (!items.length) return null;
+  const latest = items.reduce((m, x) => (x.date > m ? x.date : m), "");
+  const [seen, setSeen] = useState(() => {
+    try {
+      return localStorage.getItem("whatsnew_seen") || "";
+    } catch (_) {
+      return "";
+    }
+  });
+  if (!items.length || seen >= latest) return null;
+  const close = () => {
+    try {
+      localStorage.setItem("whatsnew_seen", latest);
+    } catch (_) {}
+    setSeen(latest);
+  };
   return (
     <div style={{ margin: "8px 0", padding: 10, borderRadius: 10, border: "1px solid #ffb020", background: "#242835", fontSize: 14 }}>
       <b>🆕 Что нового</b>
       {items.map((x, i) => (
         <div key={i} style={{ marginTop: 6 }}>• {x.text}</div>
       ))}
+      <button
+        type="button"
+        onClick={close}
+        style={{ marginTop: 10, width: "100%", minHeight: 44, borderRadius: 8, border: "2px solid #ffb020", background: "#ffb020", color: "#1a1400", fontSize: 16, fontWeight: 700, cursor: "pointer" }}
+      >
+        ОК
+      </button>
     </div>
   );
 }
