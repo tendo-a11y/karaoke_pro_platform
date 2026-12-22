@@ -1065,10 +1065,14 @@ def uncategorized_block_message(club_id: int):
     club = db.session.get(Club, club_id)
     if club is None or club.block_close_uncategorized is False:
         return None
+    # Только песни текущего вечера (после последнего закрытия всех столов);
+    # старые несыгранные/незакрытые записи прошлых вечеров сюда не попадают.
+    cutoff = club.evening_closed_at or (datetime.now(timezone.utc) - timedelta(hours=24))
     rows = (
         Order.query.filter(
             Order.club_id == club_id,
             Order.service_id.is_(None),
+            Order.created_at >= cutoff,
             Order.status.in_([STATUS_PLAYING, STATUS_COMPLETED]),
             Order.rejected_at.is_(None),
             Order.settled_at.is_(None),
