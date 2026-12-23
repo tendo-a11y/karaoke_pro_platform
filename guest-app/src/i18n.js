@@ -47,6 +47,19 @@ const IDX = { ro: 0, en: 1, uk: 2 };
 
 // Ключ — русский текст, значение — [румынский, английский, украинский].
 const D = {
+  "🆕 Что нового": ["🆕 Noutăți", "🆕 What's new", "🆕 Що нового"],
+  "Что нового": ["Noutăți", "What's new", "Що нового"],
+  "Если стол закрыли, появится окно «Ваш стол закрыт». Нажмите ОК и выберите стол заново.": ["Dacă masa a fost închisă, apare fereastra „Masa dvs. este închisă”. Apăsați OK și alegeți din nou masa.", "If the table was closed, the \"Your table is closed\" window appears. Press OK and choose a table again.", "Якщо стіл закрили, з'явиться вікно «Ваш стіл закрито». Натисніть ОК і виберіть стіл знову."],
+  "После заказа по скриншоту появляется окно «Ваш заказ отправлен». Нажмите ОК.": ["După comanda din captură apare fereastra „Comanda dvs. a fost trimisă”. Apăsați OK.", "After ordering from a screenshot, the \"Your order has been sent\" window appears. Press OK.", "Після замовлення за скриншотом з'являється вікно «Ваше замовлення надіслано». Натисніть ОК."],
+  "«Удалить все не спетые» удаляет все ваши неспетые заказы сразу.": ["„Șterge toate cele necântate” șterge imediat toate comenzile dvs. necântate.", "\"Delete all not sung\" immediately deletes all your unsung orders.", "«Видалити всі не заспівані» одразу видаляє всі ваші незаспівані замовлення."],
+  "🔒 Ваш стол закрыт. Нажмите ОК, чтобы выбрать стол заново.": ["🔒 Masa dvs. este închisă. Apăsați OK pentru a alege din nou masa.", "🔒 Your table is closed. Press OK to choose a table again.", "🔒 Ваш стіл закрито. Натисніть ОК, щоб вибрати стіл знову."],
+  "✅ Ваш заказ отправлен": ["✅ Comanda dvs. a fost trimisă", "✅ Your order has been sent", "✅ Ваше замовлення надіслано"],
+  "🎤 Петь караоке —": ["🎤 Cântă karaoke —", "🎤 Sing karaoke —", "🎤 Заспівати караоке —"],
+  "🎧 Слушать музыку —": ["🎧 Ascultă muzică —", "🎧 Listen to music —", "🎧 Слухати музику —"],
+  "🎤 Петь караоке": ["🎤 Cântă karaoke", "🎤 Sing karaoke", "🎤 Заспівати караоке"],
+  "🎧 Слушать музыку": ["🎧 Ascultă muzică", "🎧 Listen to music", "🎧 Слухати музику"],
+  "Слушать музыку": ["Ascultă muzică", "Listen to music", "Слухати музику"],
+  "лей": ["lei", "lei", "лей"],
   "Не показывать": ["Nu afișa", "Don't show", "Не показувати"],
   "Да": ["Da", "Yes", "Так"],
   "Понятно": ["Am înțeles", "Got it", "Зрозуміло"],
