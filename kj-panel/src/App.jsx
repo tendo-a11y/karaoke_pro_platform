@@ -4449,7 +4449,7 @@ function GuestCard({ token, clubId, guestId, onBack, onChanged }) {
             <div className="guest-all-orders">
               <p className="empty-hint">Все песни гостя за месяц ({guest.orders.length}):</p>
               <ul>
-                {guest.orders.map((o) => (
+                {[...guest.orders].sort((x, y) => String(x.created_at || "").localeCompare(String(y.created_at || ""))).map((o) => (
                   <li key={o.order_id}>
                     {shortSongText(o.song_title + (o.artist ? " — " + o.artist : ""))}{" · "}{o.created_at ? fmtOrderTime(o.created_at) : ""}{" · "}{({queued: "в очереди", pending: "ожидает решения", processing: "в обработке", playing: "играет сейчас", completed: "сыграна", rejected: "отклонена", error: "ошибка", order_change_pending: "ждёт решения по замене"})[o.status] || o.status}
                   </li>
