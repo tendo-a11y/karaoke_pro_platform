@@ -959,12 +959,11 @@ def close_all_tables(club_id: int, kj) -> CloseAllResult:
     guest_status_service.clear_all_tables(club_id)
 
     # ДОБАВЛЕНО (2026-12, запрос пользователя): вместе с закрытием столов удаляются личные чаты гостей этих столов (включая скриншоты в них).
-    if closed_table_nos:
-        ChatMessage.query.filter(
-            ChatMessage.club_id == club_id,
-            ChatMessage.table_no.in_(closed_table_nos),
-        ).delete(synchronize_session=False)
-        db.session.commit()
+    # Вечер закрыт — вся переписка с гостями клуба удаляется (в том числе сообщения
+    # без стола и столов, которые на момент закрытия уже были свободны), иначе
+    # следующие гости за тем же столом увидели бы чужую переписку.
+    ChatMessage.query.filter(ChatMessage.club_id == club_id).delete(synchronize_session=False)
+    db.session.commit()
 
     # ДОБАВЛЕНО (2026-10, запрос пользователя): "Закрыть все столы" — это
     # очистка всего вечера, поэтому и чеки ранее закрытых столов у гостей
