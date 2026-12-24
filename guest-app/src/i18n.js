@@ -47,6 +47,7 @@ const IDX = { ro: 0, en: 1, uk: 2 };
 
 // Ключ — русский текст, значение — [румынский, английский, украинский].
 const D = {
+  "Списки песен · Открыть ▼": ["Liste de melodii · Deschide ▼", "Song lists · Open ▼", "Списки пісень · Відкрити ▼"],
   "🆕 Что нового": ["🆕 Noutăți", "🆕 What's new", "🆕 Що нового"],
   "Что нового": ["Noutăți", "What's new", "Що нового"],
   "Если стол закрыли, появится окно «Ваш стол закрыт». Нажмите ОК и выберите стол заново.": ["Dacă masa a fost închisă, apare fereastra „Masa dvs. este închisă”. Apăsați OK și alegeți din nou masa.", "If the table was closed, the \"Your table is closed\" window appears. Press OK and choose a table again.", "Якщо стіл закрили, з'явиться вікно «Ваш стіл закрито». Натисніть ОК і виберіть стіл знову."],
