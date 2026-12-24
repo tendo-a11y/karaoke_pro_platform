@@ -828,7 +828,7 @@ function SongListsPanel({ token, onPick, onChoose, services, tab, onTab }) {
       <div className="song-lists">
         <div className="finder-modes song-lists__modes">
           <button type="button" className="link-btn song-lists__collapse" onClick={toggleCollapsed} aria-expanded="false">
-            Списки песен · Открыть ▼
+            Списки песен ▼
           </button>
         </div>
       </div>
@@ -869,12 +869,12 @@ function SongListsPanel({ token, onPick, onChoose, services, tab, onTab }) {
             >
               {t.label}{" "}
               <span className={`collapsible-caret${tab === t.key ? " collapsible-caret--blink" : ""}`}>
-                {tab === t.key ? "Закрыть ▲" : "Открыть ▼"}
+                {tab === t.key ? "▲" : "▼"}
               </span>
             </button>
           ))}
           <button type="button" className="link-btn song-lists__collapse" onClick={toggleCollapsed} aria-expanded="true" aria-label="Свернуть списки">
-            Закрыть ▲
+            ▲
           </button>
         </div>
       </div>
