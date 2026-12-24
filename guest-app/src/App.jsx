@@ -5071,7 +5071,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
         />
       )}
 
-      <section className={`panel order-form-panel${favPicking || reorderPickedId != null ? " order-form-panel--fav-pick" : ""}${songConfirming ? " order-form-panel--confirm" : ""}${showActivation ? " order-form-panel--activation" : ""}${categoryStep ? " order-form-panel--category" : ""}${(orderExtra === "orders" || orderExtra === "history") && !ordersCollapsed ? " order-form-panel--orders-focus" : ""}`}>
+      <section className={`panel order-form-panel${favPicking || reorderPickedId != null ? " order-form-panel--fav-pick" : ""}${songConfirming ? " order-form-panel--confirm" : ""}${showActivation ? " order-form-panel--activation" : ""}${categoryStep ? " order-form-panel--category" : ""}${(orderExtra === "orders" || orderExtra === "history") && !ordersCollapsed ? " order-form-panel--orders-focus" : ""}`} style={orderExtra === "fav" ? { display: "none" } : undefined}>
         {/* ИЗМЕНЕНО (жалоба пользователя 2026-09-22: "возможность выбрать
         песню была у всех независимо от стола — а вот заказать только после
         выбора стола и входа в Google"): раньше AiSearch был внутри той же
