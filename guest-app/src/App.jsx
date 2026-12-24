@@ -5598,7 +5598,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
           onClick={() => setQueueOpen((v) => !v)}
         >
           Активная очередь
-          <span className="collapsible-caret">{queueOpen ? "Закрыть ▲" : "Открыть ▼"}</span>
+          <span className="collapsible-caret">{queueOpen ? "▲" : "▼"}</span>
         </button>
         {queueOpen && (
         <>
