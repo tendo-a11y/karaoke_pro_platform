@@ -354,8 +354,13 @@ def transfer_identity(club_id: int, table_no: int, old_guest_id: int, new_guest_
 
     member_row = get_membership(club_id, table_no, old_guest_id)
     if member_row is not None:
-        member_row.guest_id = new_guest_id
         group = get_group(club_id, table_no)
+        if get_membership(club_id, table_no, new_guest_id) is not None:
+            # Под постоянной личностью за этим столом уже есть запись — старую
+            # просто убираем, иначе нарушится уникальность (стол, гость).
+            db.session.delete(member_row)
+        else:
+            member_row.guest_id = new_guest_id
         if group is not None and group.admin_guest_id == old_guest_id:
             group.admin_guest_id = new_guest_id
         db.session.commit()
