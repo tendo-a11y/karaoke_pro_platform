@@ -58,6 +58,7 @@ from models import (
     TX_TYPE_ORDER_PAYMENT,
 )
 from services import billing_service, guest_status_service, table_group_service
+from services import category_service
 from services.category_service import not_bonus_filter
 from services.table_board_service import ACTIVE_TABLE_STATUSES, get_table_capacity, partition_table_orders
 from sockets import (
@@ -716,6 +717,8 @@ def approve_request(request_id: int, kj, hide_receipt: bool) -> DecisionResult:
     # список ещё доступен).
     for guest_id in member_guest_id_ints:
         guest_status_service.mark_removed_from_table(req.club_id, guest_id)
+    # Запреты категорий этого стола действуют только на текущий вечер/посадку.
+    category_service.clear_table_category_blocks(req.club_id, req.table_no)
 
     return DecisionResult(outcome="ok", request=req, closed_orders=closed_orders)
 
@@ -818,6 +821,8 @@ def close_table_directly(club_id: int, table_no: int, kj, hide_receipt: bool) ->
     # указывать на уже закрытый стол до следующего входа гостя через Google.
     for guest_id in member_guest_id_ints:
         guest_status_service.mark_removed_from_table(club_id, guest_id)
+    # Запреты категорий этого стола действуют только на текущий вечер/посадку.
+    category_service.clear_table_category_blocks(club_id, table_no)
 
     return DecisionResult(outcome="ok", request=req, closed_orders=closed_orders)
 
@@ -1069,6 +1074,27 @@ def pending_receipt_for_guest(club_id: int, guest_id: int) -> dict | None:
 
 # ДОБАВЛЕНО (2026-12-07): песни без категории не дают закрыть вечер, если KJ включил проверку.
 # Считаем только сыгранные (playing/completed), которые не отклонены и ещё не оплачены/закрыты.
+def uncategorized_table_nos(club_id: int) -> list[int]:
+    """Номера столов, за которыми есть сыгранные песни без категории (та же выборка, что в uncategorized_block_message)."""
+    club = db.session.get(Club, club_id)
+    if club is None:
+        return []
+    cutoff = club.evening_closed_at or (datetime.now(timezone.utc) - timedelta(hours=24))
+    rows = (
+        Order.query.filter(
+            Order.club_id == club_id,
+            Order.service_id.is_(None),
+            Order.created_at >= cutoff,
+            Order.status.in_([STATUS_PLAYING, STATUS_COMPLETED]),
+            Order.rejected_at.is_(None),
+            Order.settled_at.is_(None),
+            Order.table_no.isnot(None),
+        )
+        .all()
+    )
+    return sorted({int(o.table_no) for o in rows})
+
+
 def uncategorized_block_message(club_id: int):
     club = db.session.get(Club, club_id)
     if club is None or club.block_close_uncategorized is False:
@@ -1091,5 +1117,8 @@ def uncategorized_block_message(club_id: int):
     )
     if not rows:
         return None
-    names = "; ".join(str(o.song_title or "") for o in rows[:5])
+    def _where(o):
+        t = "стол " + str(o.table_no) if o.table_no is not None else "без стола"
+        return str(o.song_title or "") + " (" + t + ")"
+    names = "; ".join(_where(o) for o in rows[:5])
     return "Есть песни без категории (" + str(len(rows)) + "): " + names + ". Назначьте им категорию или отключите проверку в настройках клуба."
