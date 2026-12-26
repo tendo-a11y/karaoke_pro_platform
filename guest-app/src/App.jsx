@@ -4059,6 +4059,33 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
   // Профиль вынесен наверх, слева от кнопки «Язык» (запрос 2026-10-28): кнопка-квадратик
   // в шапке открывает/закрывает раздел под шапкой.
   const [profileTopOpen, setProfileTopOpen] = useState(false);
+  // Раздел «Профиль» закрывается сам после 5 минут без нажатий и прокрутки
+  // (запрос пользователя): если гость печатает в поле — не закрываем.
+  useEffect(() => {
+    if (!profileTopOpen) return undefined;
+    const IDLE_MS = 5 * 60 * 1000;
+    const events = ["pointerdown", "keydown", "touchstart", "scroll"];
+    let timer = null;
+    const arm = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const el = document.activeElement;
+        const typing = el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA");
+        if (typing) {
+          arm();
+          return;
+        }
+        setProfileLogin(false);
+        setProfileTopOpen(false);
+      }, IDLE_MS);
+    };
+    events.forEach((e) => window.addEventListener(e, arm, true));
+    arm();
+    return () => {
+      clearTimeout(timer);
+      events.forEach((e) => window.removeEventListener(e, arm, true));
+    };
+  }, [profileTopOpen]);
   const guideRunning = !guideDone && view === "home" && meInfo?.table_no != null && searchStyle === "simple";
   useEffect(() => {
     if (!guideRunning || guideStep !== "mode") return;
