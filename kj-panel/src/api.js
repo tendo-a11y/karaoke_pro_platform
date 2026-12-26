@@ -59,7 +59,9 @@ async function request(path, { method = "GET", token, body } = {}) {
   if (!resp.ok) {
     const code = json?.error || "UNKNOWN_ERROR";
     const message = json?.message || `Ошибка запроса (${resp.status})`;
-    throw new ApiError(resp.status, code, message);
+    const err = new ApiError(resp.status, code, message);
+    err.data = json;
+    throw err;
   }
 
   return json?.data;
@@ -279,6 +281,14 @@ export const api = {
   removeVipClient: (token, vipClientId) =>
     request(`/api/kj/vip-clients/${vipClientId}`, { method: "DELETE", token }),
   listCategories: (token, clubId) => request(`/api/kj/categories/${clubId}`, { token }),
+  getTableCategoryBlocks: (token, clubId, tableNo) =>
+    request(`/api/kj/table-category-blocks/${clubId}/${tableNo}`, { token }),
+  setTableCategoryBlock: (token, clubId, tableNo, serviceId, blocked) =>
+    request(`/api/kj/table-category-blocks/${clubId}/${tableNo}/${serviceId}`, {
+      method: "PUT",
+      token,
+      body: { blocked },
+    }),
   createCategory: (token, clubId, { name, description, price, isFree, section = "main" }) =>
     request(`/api/kj/categories/${clubId}`, {
       method: "POST", token, body: { name, description: description || null, price, is_free: isFree, section },
