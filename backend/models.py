@@ -1557,3 +1557,16 @@ class GuestKjName(db.Model):
     club_id = db.Column(db.Integer, db.ForeignKey("clubs.club_id"), nullable=False, index=True)
     telegram_user_id = db.Column(db.BigInteger, nullable=False)
     kj_name = db.Column(db.String(64), nullable=False)
+
+
+class TableCategoryBlock(db.Model):
+    """Категория, которую ведущий запретил гостям конкретного стола на сегодняшний вечер.
+    Сбрасывается при закрытии вечера (см. table_close_service.close_all_tables)."""
+    __tablename__ = "table_category_blocks"
+    __table_args__ = (db.UniqueConstraint("club_id", "table_no", "service_id", name="uq_table_category_block"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    club_id = db.Column(db.Integer, db.ForeignKey("clubs.club_id"), nullable=False, index=True)
+    table_no = db.Column(db.Integer, nullable=False)
+    service_id = db.Column(db.Integer, db.ForeignKey("services.id"), nullable=False)
+    created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
