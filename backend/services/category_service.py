@@ -204,3 +204,26 @@ def reset_extra_categories_for_day(club_id: int) -> None:
     Service.query.filter_by(club_id=club_id, section="extra").update({"is_enabled": False}, synchronize_session=False)
     club.extra_categories_reset_day = today
     db.session.commit()
+
+
+def blocked_service_ids(club_id: int, table_no: int) -> list[int]:
+    """Категории, которые запрещены гостям этого стола на сегодняшний вечер."""
+    from models import TableCategoryBlock
+    return [r.service_id for r in TableCategoryBlock.query.filter_by(club_id=club_id, table_no=table_no).all()]
+
+
+def set_table_category_block(club_id: int, table_no: int, service_id: int, blocked: bool) -> None:
+    from models import TableCategoryBlock
+    row = TableCategoryBlock.query.filter_by(club_id=club_id, table_no=table_no, service_id=service_id).first()
+    if blocked and row is None:
+        db.session.add(TableCategoryBlock(club_id=club_id, table_no=table_no, service_id=service_id))
+    elif not blocked and row is not None:
+        db.session.delete(row)
+    db.session.commit()
+
+
+def clear_table_category_blocks(club_id: int, table_no: int) -> None:
+    """Снимает все запреты категорий со стола (стол закрыт — следующие гости начинают с общих настроек клуба)."""
+    from models import TableCategoryBlock
+    TableCategoryBlock.query.filter_by(club_id=club_id, table_no=table_no).delete(synchronize_session=False)
+    db.session.commit()
