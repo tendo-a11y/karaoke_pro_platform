@@ -1,7 +1,7 @@
 """add table_category_blocks (категории, запрещённые гостям конкретного стола на вечер)
 
 Revision ID: c9e4f2a7b1d3
-Revises: a7c3e9f1b2d4
+Revises: a3e9c1f6d8b4
 Create Date: 2026-12-24 00:00:00
 
 """
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 
 
 revision = "c9e4f2a7b1d3"
-down_revision = "a7c3e9f1b2d4"
+down_revision = "a3e9c1f6d8b4"
 branch_labels = None
 depends_on = None
 
