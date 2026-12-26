@@ -675,6 +675,29 @@ def clear_chat(club_id, telegram_user_id):
     return api_ok({"cleared": True})
 
 
+@bp.get("/table-category-blocks/<int:club_id>/<int:table_no>")
+@require_kj
+def get_table_category_blocks(club_id, table_no):
+    denied = _ensure_own_club(club_id)
+    if denied:
+        return denied
+    from services import category_service
+    return api_ok(category_service.blocked_service_ids(club_id, table_no))
+
+
+@bp.put("/table-category-blocks/<int:club_id>/<int:table_no>/<int:service_id>")
+@require_kj
+def set_table_category_block(club_id, table_no, service_id):
+    denied = _ensure_own_club(club_id)
+    if denied:
+        return denied
+    payload = request.get_json(silent=True) or {}
+    blocked = payload.get("blocked") is True
+    from services import category_service
+    category_service.set_table_category_block(club_id, table_no, service_id, blocked)
+    return api_ok({"blocked": blocked})
+
+
 @bp.delete("/chat/<int:club_id>/all")
 @require_kj
 def clear_all_chats(club_id):
@@ -2449,7 +2472,14 @@ def close_all_table_groups_route(club_id):
     # ДОБАВЛЕНО (2026-12-07): песни без категории не дают закрыть вечер, если KJ включил проверку.
     blocked = table_close_service.uncategorized_block_message(club_id)
     if blocked:
-        return api_error(409, "UNCATEGORIZED_SONGS", blocked)
+        resp = jsonify({
+            "success": False,
+            "error": "UNCATEGORIZED_SONGS",
+            "message": blocked,
+            "table_nos": table_close_service.uncategorized_table_nos(club_id),
+        })
+        resp.status_code = 409
+        return resp
     result = table_close_service.close_all_tables(club_id, g.kj)
     return api_ok({
         "closed_table_nos": result.closed_table_nos,
