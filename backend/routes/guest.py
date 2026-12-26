@@ -8,7 +8,7 @@ from auth import issue_guest_token, require_guest
 from errors import api_error, api_ok
 from extensions import db
 from models import STATUS_COMPLETED, STATUS_ERROR, STATUS_ORDER_CHANGE_PENDING, STATUS_QUEUED, STATUS_REJECTED, ChatMessage, Club, GuestAccount, GuestStatus, Order, OrderChangeRequest, Service
-from services import ai_search_service, billing_service, guest_account_service, guest_status_service, song_service, stats_clear_service, table_board_service, table_close_service, table_group_service, vdj_service, vip_service, vip_topup_request_service
+from services import ai_search_service, billing_service, category_service, guest_account_service, guest_status_service, song_service, stats_clear_service, table_board_service, table_close_service, table_group_service, vdj_service, vip_service, vip_topup_request_service
 from services.google_auth_service import GoogleAuthError, verify_google_credential
 from sockets import emit_chat_message, emit_order_created, emit_order_priority_requested, emit_vip_request_created
 from vdj import get_vdj_client
@@ -324,6 +324,8 @@ def create_order():
         # же передали напрямую в обход формы.
         if service is None or service.club_id != g.club_id or service.kj_only:
             return api_error(404, "SERVICE_NOT_FOUND", "Услуга не найдена")
+        if g.table_no is not None and service_id in category_service.blocked_service_ids(g.club_id, g.table_no):
+            return api_error(409, "CATEGORY_BLOCKED", "Эта категория сейчас недоступна за вашим столом")
 
     # ДОБАВЛЕНО (2026-10): тональность по желанию гостя, от -6 до +6.
     tone = payload.get("tone")
@@ -444,6 +446,10 @@ def list_services():
         Service.query.filter_by(club_id=g.club_id, kj_only=False, temp_hidden=False, is_enabled=True)
         .order_by(Service.id.asc()).all()
     )
+    # Категории, которые ведущий запретил именно этому столу на сегодня.
+    if g.table_no is not None:
+        blocked = set(category_service.blocked_service_ids(g.club_id, g.table_no))
+        services = [s for s in services if s.id not in blocked]
     return api_ok([s.to_dict() for s in services])
 
 
