@@ -2305,9 +2305,19 @@ function StandardMessagesPanel({ token, clubId }) {
   const [sentNote, setSentNote] = useState(null);
   const [replaceIdx, setReplaceIdx] = useState(null);
   const [replaceText, setReplaceText] = useState("");
+  // Занятые столы с сервера (даже если за столом нет гостя в списке гостей).
+  const [occupiedNos, setOccupiedNos] = useState([]);
 
   useEffect(() => {
     let cancelled = false;
+    api
+      .listTableGroups(token, clubId)
+      .then((data) => {
+        if (!cancelled) setOccupiedNos(Array.isArray(data?.occupied_table_nos) ? data.occupied_table_nos : []);
+      })
+      .catch((err) => {
+        if (!cancelled) setError("Не удалось загрузить список столов: " + (err instanceof ApiError ? err.message : String(err)));
+      });
     api
       .getStandardMessages(token, clubId)
       .then((list) => {
@@ -2321,19 +2331,25 @@ function StandardMessagesPanel({ token, clubId }) {
       .then((list) => {
         if (!cancelled) setGuests(Array.isArray(list) ? list : []);
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (!cancelled) setError("Не удалось загрузить гостей: " + (err instanceof ApiError ? err.message : String(err)));
+      });
     return () => {
       cancelled = true;
     };
   }, [token, clubId]);
 
   function tableOptionList() {
-    return [...new Set(guests.map((g) => g.table_no).filter((n) => n != null))].sort((a, b) => a - b);
+    return [...new Set([...occupiedNos, ...guests.map((g) => g.table_no)].filter((n) => n != null))].sort((a, b) => a - b);
   }
 
   async function sendPhrase(text) {
     const targets = guests.filter((g) => String(g.table_no) === tableNo);
-    if (!tableNo || targets.length === 0) return;
+    if (!tableNo) return;
+    if (targets.length === 0) {
+      setError("За столом " + tableLabel(Number(tableNo)) + " нет гостей, которым можно написать в приложение.");
+      return;
+    }
     setBusy(true);
     setError(null);
     setSentNote(null);
@@ -4706,6 +4722,37 @@ function TableGroupCard({ token, clubId, tableNo, onBack, onTableNoChanged, auto
   // Категории для выбора в пречеке и блокировка на время сохранения.
   const [precheckCategories, setPrecheckCategories] = useState(null);
   const [precheckBusy, setPrecheckBusy] = useState(false);
+  // Запрещённые гостям этого стола категории на сегодняшний вечер (ставит ведущий).
+  const [blockedCategoryIds, setBlockedCategoryIds] = useState([]);
+  const [blockCategories, setBlockCategories] = useState([]);
+  const [blockBusyId, setBlockBusyId] = useState(null);
+  const [blockError, setBlockError] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    api.listCategories(token, clubId).then((list) => {
+      if (!cancelled) setBlockCategories((Array.isArray(list) ? list : []).filter((c) => !c.kj_only));
+    }).catch(() => {});
+    api.getTableCategoryBlocks(token, clubId, tableNo).then((ids) => {
+      if (!cancelled) setBlockedCategoryIds(Array.isArray(ids) ? ids : []);
+    }).catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [tableNo]);
+
+  async function handleToggleCategoryBlock(serviceId, blocked) {
+    setBlockBusyId(serviceId);
+    setBlockError(null);
+    try {
+      await api.setTableCategoryBlock(token, clubId, tableNo, serviceId, blocked);
+      setBlockedCategoryIds((prev) => (blocked ? [...prev, serviceId] : prev.filter((x) => x !== serviceId)));
+    } catch (err) {
+      setBlockError(err instanceof ApiError ? err.message : String(err));
+    } finally {
+      setBlockBusyId(null);
+    }
+  }
 
   async function handleTogglePrecheck() {
     if (precheckOpen) {
@@ -5330,6 +5377,27 @@ function TableGroupCard({ token, clubId, tableNo, onBack, onTableNoChanged, auto
             </div>
           )}
 
+          {blockCategories.length > 0 && (
+            <div className="table-category-blocks" style={{ margin: "12px 0", padding: "10px 12px", border: "1px solid #ddd", borderRadius: 8 }}>
+              <div style={{ fontWeight: 600, marginBottom: 6 }}>🚫 Категории, закрытые для гостей этого стола (на сегодня)</div>
+              <div style={{ fontSize: 13, color: "#666", marginBottom: 8 }}>
+                Отмеченные категории гости этого стола не видят и не могут заказать. Ведущий может назначать их сам.
+              </div>
+              {blockCategories.map((c) => (
+                <label key={c.id} style={{ display: "block", marginBottom: 4 }}>
+                  <input
+                    type="checkbox"
+                    checked={blockedCategoryIds.includes(c.id)}
+                    disabled={blockBusyId === c.id}
+                    onChange={(e) => handleToggleCategoryBlock(c.id, e.target.checked)}
+                  />{" "}
+                  {c.name}
+                </label>
+              ))}
+              {blockError && <p className="empty-hint" style={{ color: "#b00" }}>{blockError}</p>}
+            </div>
+          )}
+
           <div className="table-group-card__actions">
             <button type="button" className="btn" disabled={busy} onClick={handleTogglePrecheck}>
               {precheckOpen ? "Скрыть пречек" : "🧾 Пречек"}
@@ -5917,6 +5985,11 @@ function OrdersBoard({ token, clubId, socket, onOpenGuest, onOpenTable }) {
       await reload();
     } catch (err) {
       setActionError(err instanceof ApiError ? err.message : String(err));
+      // Песни без категории: сразу открываем карточку стола, где эта песня.
+      const nos = err?.data?.table_nos;
+      if (err?.code === "UNCATEGORIZED_SONGS" && Array.isArray(nos) && nos.length > 0 && onOpenTable) {
+        onOpenTable(nos[0]);
+      }
     } finally {
       setClosingAll(false);
     }
