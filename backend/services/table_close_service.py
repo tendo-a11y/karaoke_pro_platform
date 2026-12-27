@@ -39,6 +39,7 @@ from datetime import datetime, timedelta, timezone
 from extensions import db
 from models import (
     ChatMessage,
+    TableCategoryBlock,
     Club,
     GuestAccount,
     Order,
@@ -968,6 +969,9 @@ def close_all_tables(club_id: int, kj) -> CloseAllResult:
     # без стола и столов, которые на момент закрытия уже были свободны), иначе
     # следующие гости за тем же столом увидели бы чужую переписку.
     ChatMessage.query.filter(ChatMessage.club_id == club_id).delete(synchronize_session=False)
+    db.session.commit()
+    # Запреты категорий по столам тоже живут один вечер.
+    TableCategoryBlock.query.filter(TableCategoryBlock.club_id == club_id).delete(synchronize_session=False)
     db.session.commit()
 
     # ДОБАВЛЕНО (2026-10, запрос пользователя): "Закрыть все столы" — это
