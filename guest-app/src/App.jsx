@@ -4629,8 +4629,8 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
     setArtist("");
     setServiceId("");
   }
-  // Замена песни — тот же блок заказа, что на главном экране: название и исполнитель
-  // подставляем из заказа, гость выбирает категорию и жмёт заказ.
+  // Замена песни — тот же блок заказа, что на главном экране, но с чистой формой:
+  // гость сам вводит песню и исполнителя, выбирает категорию и жмёт заказ.
   function handleToggleReplace(orderId) {
     if (replaceTarget && replaceTarget.id === orderId) {
       cancelReplaceTarget();
@@ -4641,8 +4641,8 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
     setReplaceTarget({ id: orderId });
     setSongUrl(null);
     setSubmitError(null);
-    setSongTitle(target.song_title || "");
-    setArtist(target.artist || "");
+    setSongTitle("");
+    setArtist("");
     setServiceId("");
     // Список «Мои заказы» в режиме «на весь экран» прячет блок заказа — закрываем его.
     setOrderExtra(null);
