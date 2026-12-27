@@ -969,6 +969,28 @@ function PriorityRequestButton({ token, orderId }) {
   );
 }
 
+// Уведомление о решении ведущего по замене песни: запоминаем, что гость уже нажал «ОК» (на этом устройстве).
+function changeDecisionSeenIds() {
+  try { return JSON.parse(localStorage.getItem("change_decision_seen") || "[]"); } catch { return []; }
+}
+function markChangeDecisionSeen(id) {
+  try {
+    const ids = changeDecisionSeenIds();
+    if (!ids.includes(id)) ids.push(id);
+    localStorage.setItem("change_decision_seen", JSON.stringify(ids.slice(-200)));
+  } catch { /* браузер не даёт сохранить — уведомление просто покажется ещё раз */ }
+}
+function changeDecisionText(d) {
+  const newText = `«${shortSongText(d.new_song_title || "")}»${d.new_artist ? ` — ${d.new_artist}` : ""}`;
+  if (d.status === "approved") {
+    if (!d.old_song_title) return `✅ Замена одобрена: теперь ${newText}`;
+    const oldText = `«${shortSongText(d.old_song_title)}»${d.old_artist ? ` — ${d.old_artist}` : ""}`;
+    return `✅ Замена одобрена: было ${oldText}, стало ${newText}`;
+  }
+  const oldText = d.old_song_title ? `«${shortSongText(d.old_song_title)}»${d.old_artist ? ` — ${d.old_artist}` : ""}` : "";
+  return `❌ Замена отклонена${oldText ? `: песня осталась ${oldText}` : ""}`;
+}
+
 function OrderRow({
   order, onFavorite, favoriteBusy,
   token, services, isReplacing, onToggleReplace, onReplace, replaceBusy,
@@ -1012,6 +1034,9 @@ function OrderRow({
   // (VipPanel ниже, "Заявка отправлена — ждите решения ведущего."), чтобы
   // не плодить разные фразы для одного и того же по смыслу состояния.
   const pendingRequest = order.pending_change_request;
+  const [decisionNoticeHidden, setDecisionNoticeHidden] = useState(false);
+  const decision = order.change_decision;
+  const showDecision = !!decision && !decisionNoticeHidden && !changeDecisionSeenIds().includes(decision.id);
   return (
     <li className={`order-row status-${order.status}${reorder && reorderPickedId === order.id ? " row-pick-keep" : ""}`}>
       <div className="order-row__song">🎵 {shortSongText(order.song_title)}</div>
@@ -1112,6 +1137,18 @@ function OrderRow({
             </div>
           )}
         </>
+      )}
+      {showDecision && (
+        <div className="banner" style={{ margin: "6px 0" }}>
+          {changeDecisionText(decision)}{" "}
+          <button
+            type="button"
+            className="btn-link"
+            onClick={() => { markChangeDecisionSeen(decision.id); setDecisionNoticeHidden(true); }}
+          >
+            ОК
+          </button>
+        </div>
       )}
       {pendingRequest && (
         <p className="empty-hint order-row__pending-request">
@@ -4459,7 +4496,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
         }
         await api.replaceOrder(token, replaceTarget.id, songTitle.trim(), artist.trim() || null, Number(sid));
         cancelReplaceTarget();
-        setSubmitOk(0);
+        setSubmitOk("replace");
         window.scrollTo({ top: 0, behavior: "smooth" });
         await refreshOrders();
       } catch (err) {
@@ -5110,7 +5147,9 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
           <div style={ORDER_OK_OVERLAY} />
           <section role="alert" style={ORDER_OK_BOX}>
             <p style={{ margin: 0 }}>
-              ✅ Заказ принят. Ожидайте свою очередь.
+              {submitOk === "replace"
+                ? "✅ Заказ отправлен на замену. Ждите подтверждения ведущего."
+                : "✅ Заказ принят. Ожидайте свою очередь."}
             </p>
             <button type="button" style={ORDER_OK_BTN} onClick={() => setSubmitOk(null)}>ОК</button>
           </section>
