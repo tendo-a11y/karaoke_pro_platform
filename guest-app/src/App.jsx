@@ -4644,8 +4644,12 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
     setSongTitle(target.song_title || "");
     setArtist(target.artist || "");
     setServiceId("");
-    const panel = document.querySelector(".order-form-panel");
-    if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    // Список «Мои заказы» в режиме «на весь экран» прячет блок заказа — закрываем его.
+    setOrderExtra(null);
+    setTimeout(() => {
+      const panel = document.querySelector(".order-form-panel");
+      if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 50);
   }
 
   // Ошибка (например, гонка: заказ как раз перешёл в processing между
