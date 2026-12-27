@@ -1373,6 +1373,34 @@ def list_my_orders():
                 "kind": change_request.kind,
             }
 
+    # Последнее решение ведущего по замене песни (одобрено/отклонено) за последние 3 дня —
+    # гость видит уведомление «было → стало» (см. guest-app: change_decision).
+    decisions_by_order = {}
+    if order_ids:
+        since = datetime.now(timezone.utc) - timedelta(days=3)
+        decided = (
+            OrderChangeRequest.query
+            .filter(
+                OrderChangeRequest.order_id.in_(order_ids),
+                OrderChangeRequest.guest_id == g.guest_id,
+                OrderChangeRequest.kind == "replace",
+                OrderChangeRequest.status.in_(["approved", "rejected"]),
+                OrderChangeRequest.decided_at >= since,
+            )
+            .order_by(OrderChangeRequest.decided_at.desc(), OrderChangeRequest.id.desc())
+            .all()
+        )
+        for cr in decided:
+            if cr.order_id not in decisions_by_order:
+                decisions_by_order[cr.order_id] = {
+                    "id": cr.id,
+                    "status": cr.status,
+                    "old_song_title": cr.old_song_title,
+                    "old_artist": cr.old_artist,
+                    "new_song_title": cr.new_song_title,
+                    "new_artist": cr.new_artist,
+                }
+
     result = []
     labels = _guest_labels_for_orders(orders, g.club_id)
     for order in orders:
@@ -1386,6 +1414,7 @@ def list_my_orders():
         data["waiting_position"] = waiting_positions.get(order.id)
         data["queue_position"] = queue_positions.get(order.id)
         data["pending_change_request"] = pending_requests_by_order.get(order.id) if mine else None
+        data["change_decision"] = decisions_by_order.get(order.id) if mine else None
         result.append(data)
     return api_ok(result)
 
