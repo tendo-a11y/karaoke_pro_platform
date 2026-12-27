@@ -888,6 +888,8 @@ function GuestMessageAlert({ socket, onOpen }) {
 
 function ChangeRequestAlert({ token, clubId, socket }) {
   const [alert, setAlert] = useState(null);
+  const [actionBusy, setActionBusy] = useState(false);
+  const [actionError, setActionError] = useState(null);
 
   useEffect(() => {
     if (!socket) return undefined;
@@ -916,16 +918,43 @@ function ChangeRequestAlert({ token, clubId, socket }) {
       <div style={{ background: "#1d1f25", color: "#fff", border: "2px solid #ffb020", borderRadius: 12, padding: 20, maxWidth: 420, width: "100%" }}>
         <div style={{ fontWeight: 700, fontSize: 18, marginBottom: 10 }}>🔔 Заявка от гостя</div>
         <div style={{ fontSize: 16, marginBottom: 16 }}>{text}</div>
+        {actionError && <div className="banner banner--error" style={{ marginBottom: 12 }}>{actionError}</div>}
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
-          <button
-            type="button"
-            onClick={() => {
-              setAlert(null);
-              document.querySelector(".order-change-requests-panel")?.scrollIntoView({ behavior: "smooth", block: "center" });
-            }}
-          >
-            Открыть
-          </button>
+          {alert.kind === "replace" ? (
+            <button
+              type="button"
+              disabled={actionBusy}
+              onClick={async () => {
+                setActionBusy(true);
+                setActionError(null);
+                try {
+                  await api.approveOrderChangeRequest(token, alert.id);
+                  setAlert(null);
+                } catch (err) {
+                  // Заявку уже могли решить на другом устройстве — тогда просто закрываем окно.
+                  if (err instanceof ApiError && err.code === "ALREADY_DECIDED") {
+                    setAlert(null);
+                  } else {
+                    setActionError(err instanceof ApiError ? err.message : String(err));
+                  }
+                } finally {
+                  setActionBusy(false);
+                }
+              }}
+            >
+              Заменить
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setAlert(null);
+                document.querySelector(".order-change-requests-panel")?.scrollIntoView({ behavior: "smooth", block: "center" });
+              }}
+            >
+              Открыть
+            </button>
+          )}
           <button type="button" className="link-btn" onClick={() => setAlert(null)}>
             Закрыть
           </button>
