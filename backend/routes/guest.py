@@ -1377,7 +1377,8 @@ def list_my_orders():
     # гость видит уведомление «было → стало» (см. guest-app: change_decision).
     decisions_by_order = {}
     if order_ids:
-        since = datetime.now(timezone.utc) - timedelta(days=3)
+        from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+        since = _dt.now(_tz.utc) - _td(days=3)
         decided = (
             OrderChangeRequest.query
             .filter(
