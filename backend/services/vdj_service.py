@@ -587,6 +587,8 @@ def request_order_replace(order_id: int, guest_id: int, club_id: int, song_title
         new_song_title=song_title,
         new_artist=artist,
         new_service_id=service_id,
+        old_song_title=order.song_title,
+        old_artist=order.artist,
     )
     db.session.add(change_request)
     db.session.commit()
