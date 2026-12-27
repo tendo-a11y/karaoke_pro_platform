@@ -1120,16 +1120,6 @@ function OrderRow({
             : "⏳ Заявка на замену песни отправлена — ждите решения ведущего."}
         </p>
       )}
-      {isReplacing && !pendingRequest && (
-        <ReplaceForm
-          order={order}
-          token={token}
-          services={services}
-          busy={replaceBusy}
-          onSubmit={onReplace}
-          onCancel={() => onToggleReplace(order.id)}
-        />
-      )}
     </li>
   );
 }
@@ -2334,13 +2324,6 @@ function ReplaceForm({ order, token, services, busy, onSubmit, onCancel }) {
 
   return (
     <div className="replace-form">
-      <AiSearch
-        token={token}
-        onPick={(song) => {
-          setSongTitle(song.title);
-          setArtist(song.artist || "");
-        }}
-      />
       <form className="order-form" onSubmit={handleSubmit}>
         <input
           type="text"
@@ -2358,9 +2341,6 @@ function ReplaceForm({ order, token, services, busy, onSubmit, onCancel }) {
           maxLength={200}
           required
         />
-        {services.length > 0 && (
-          <ServiceSelect services={services} value={serviceId} onChange={setServiceId} />
-        )}
         <div className="replace-form__buttons">
           <button type="submit" disabled={busy || !songTitle.trim() || !artist.trim()}>
             {busy ? "Сохраняем…" : "✅ Сохранить замену"}
@@ -4175,6 +4155,8 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
   const [favoriteBusyOrderId, setFavoriteBusyOrderId] = useState(null);
   const [favoriteMessage, setFavoriteMessage] = useState(null);
   const [replacingOrderId, setReplacingOrderId] = useState(null);
+  // Замена песни через общий блок заказа (запрос 2026-12-28): null — обычный заказ.
+  const [replaceTarget, setReplaceTarget] = useState(null);
   // Строка в "Мои заказы", где уже выбрали песню (категорию) для повторного заказа —
   // у остальных строк подсказка-мигание гаснет (2026-10-14).
   const [reorderPickedId, setReorderPickedId] = useState(null);
@@ -4469,6 +4451,24 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
     setSubmitting(true);
     setSubmitError(null);
     setSubmitOk(null);
+    if (replaceTarget) {
+      try {
+        if (!sid) {
+          setSubmitError("Выберите категорию");
+          return;
+        }
+        await api.replaceOrder(token, replaceTarget.id, songTitle.trim(), artist.trim() || null, Number(sid));
+        cancelReplaceTarget();
+        setSubmitOk(0);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        await refreshOrders();
+      } catch (err) {
+        setSubmitError(err instanceof ApiError ? err.message : String(err));
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
     try {
       const created = await createOrderMarked(
         token, songTitle.trim(), artist.trim() || null,
@@ -4560,7 +4560,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
     // выбор делается в меню категории, поэтому здесь ссылку больше не требуем.
 
     // Ознакомительная плашка перед первым заказом (один раз в этом браузере).
-    if (meInfo?.first_order_banner?.enabled && !isFirstOrderNoticeSeen()) {
+    if (!replaceTarget && meInfo?.first_order_banner?.enabled && !isFirstOrderNoticeSeen()) {
       setShowFirstOrderNotice(true);
       return;
     }
@@ -4591,6 +4591,11 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
   async function proceedSubmitOrder() {
     if (!session || !songTitle.trim()) return;
 
+    if (replaceTarget) {
+      await submitOrderWithToken(session.token);
+      return;
+    }
+
     // ТЗ п.45 (финальная единая модель входа): до выбора стола и входа
     // через Google заказ фактически не отправляется — вместо запроса
     // открывается единственный экран активации (см. ActivationPanel и
@@ -4618,8 +4623,29 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
     }
   }
 
+  function cancelReplaceTarget() {
+    setReplaceTarget(null);
+    setSongTitle("");
+    setArtist("");
+    setServiceId("");
+  }
+  // Замена песни — тот же блок заказа, что на главном экране: название и исполнитель
+  // подставляем из заказа, гость выбирает категорию и жмёт заказ.
   function handleToggleReplace(orderId) {
-    setReplacingOrderId((prev) => (prev === orderId ? null : orderId));
+    if (replaceTarget && replaceTarget.id === orderId) {
+      cancelReplaceTarget();
+      return;
+    }
+    const target = orders.find((x) => x.id === orderId);
+    if (!target) return;
+    setReplaceTarget({ id: orderId });
+    setSongUrl(null);
+    setSubmitError(null);
+    setSongTitle(target.song_title || "");
+    setArtist(target.artist || "");
+    setServiceId("");
+    const panel = document.querySelector(".order-form-panel");
+    if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   // Ошибка (например, гонка: заказ как раз перешёл в processing между
@@ -5315,6 +5341,12 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
           </p>
         ) : (
           <>
+            {replaceTarget && (
+              <div className="banner" style={{ margin: "0 0 10px" }}>
+                🔁 Замена песни: выберите категорию — заявка уйдёт ведущему на одобрение.{" "}
+                <button type="button" className="btn-link" onClick={cancelReplaceTarget}>Отмена</button>
+              </div>
+            )}
             {/* Раздел 1 "Простой поиск" (запрос 2026-10-28): поля названия и исполнителя.
             В "Интеллектуальном поиске" они скрыты, пока песня не выбрана через ИИ/ссылку/скриншот. */}
             <form
@@ -5540,7 +5572,7 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
                 order={o}
                 token={session.token}
                 services={services}
-                isReplacing={replacingOrderId === o.id}
+                isReplacing={replaceTarget?.id === o.id}
                 onToggleReplace={handleToggleReplace}
                 onReplace={handleReplaceOrder}
                 replaceBusy={replaceBusyOrderId === o.id}
