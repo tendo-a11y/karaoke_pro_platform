@@ -5591,6 +5591,11 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
         )}
         {favoriteMessage && <div className="banner banner--ok">{favoriteMessage}</div>}
         {cancelError && <div className="banner banner--error">{cancelError}</div>}
+        {ordersView === "mine" && ordersTab !== "history" && orders.some((o) => o.status === "pending" && o.is_mine) && (
+          <div className="banner" style={{ margin: "8px 0" }}>
+            ⏳ Ваши песни ещё не приняты KJ. Ожидайте.
+          </div>
+        )}
         {orders.length === 0 && ordersTab === "history" && (meInfo?.orders_total ?? 0) === 0 ? (
           <FadingHint text="История станет доступна после первого заказа" />
         ) : orders.length === 0 ? (
