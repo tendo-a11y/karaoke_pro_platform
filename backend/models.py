@@ -1141,6 +1141,9 @@ class OrderChangeRequest(db.Model):
     new_song_title = db.Column(db.String(500), nullable=True)
     new_artist = db.Column(db.String(500), nullable=True)
     new_service_id = db.Column(db.Integer, db.ForeignKey("services.id"), nullable=True)
+    # Песня, которая была в заказе в момент заявки (для уведомления гостя «было → стало»).
+    old_song_title = db.Column(db.String(500), nullable=True)
+    old_artist = db.Column(db.String(500), nullable=True)
 
     status = db.Column(db.String(20), nullable=False, default=STATUS_ORDER_CHANGE_PENDING, index=True)
     created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
