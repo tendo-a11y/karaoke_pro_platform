@@ -1806,6 +1806,8 @@ function YoutubeBadge() {
   // тогда при следующем нажатии сразу открывается YouTube.
   const HIDE_KEY = "kp_youtube_hint_hide";
   const [plateOpen, setPlateOpen] = useState(false);
+  // Сначала маленькое окно с двумя кнопками: «Найти в YouTube» и «Как найти».
+  const [menuOpen, setMenuOpen] = useState(false);
   const [dontShow, setDontShow] = useState(false);
   const isAndroid = typeof navigator !== "undefined" && /android/i.test(navigator.userAgent || "");
   function isHidden() {
@@ -1824,12 +1826,35 @@ function YoutubeBadge() {
     e.stopPropagation();
     e.preventDefault();
     if (isHidden()) openYoutube();
-    else { setDontShow(false); setPlateOpen(true); }
+    else { setMenuOpen(true); }
   }
   function onFind() {
     if (dontShow) { try { window.localStorage.setItem(HIDE_KEY, "1"); } catch { /* браузер не дал сохранить */ } }
     openYoutube();
   }
+  const menu = menuOpen ? createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      onClick={(e) => e.stopPropagation()}
+      style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}
+    >
+      <div style={{ background: "#1d1f25", color: "#fff", border: "2px solid #ffb020", borderRadius: 12, padding: 20, maxWidth: 420, width: "100%" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <button type="button" onClick={() => { setMenuOpen(false); openYoutube(); }} style={{ background: "#2e7d32", color: "#fff", border: "none", borderRadius: 8, padding: "12px 16px", fontWeight: 600, width: "100%", fontSize: 16, cursor: "pointer" }}>
+            Найти в YouTube
+          </button>
+          <button type="button" onClick={() => { setMenuOpen(false); setDontShow(false); setPlateOpen(true); }} style={{ background: "#3a3f4b", color: "#fff", border: "1px solid #6b7280", borderRadius: 8, padding: "12px 16px", fontWeight: 600, width: "100%", fontSize: 16, cursor: "pointer" }}>
+            Как найти
+          </button>
+          <button type="button" className="btn-link" onClick={() => setMenuOpen(false)} style={{ marginTop: 4 }}>
+            Отмена
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body
+  ) : null;
   const plate = plateOpen ? createPortal(
     <div
       role="dialog"
@@ -1859,7 +1884,7 @@ function YoutubeBadge() {
           Больше не показывать
         </label>
         <button type="button" onClick={onFind} style={{ background: "#2e7d32", color: "#fff", border: "none", borderRadius: 8, padding: "10px 16px", fontWeight: 600, width: "100%", fontSize: 16, cursor: "pointer" }}>
-          Найти песню
+          Понял
         </button>
       </div>
     </div>,
@@ -1879,6 +1904,7 @@ function YoutubeBadge() {
           <path d="M9.5 4.6v7.8L16 8.5z" fill="#FFFFFF" />
         </svg>
       </span>
+      {menu}
       {plate}
     </>
   );
