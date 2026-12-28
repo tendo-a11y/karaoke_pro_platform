@@ -1418,4 +1418,7 @@ body.profile-only .app-header ~ *:not(.profile-only-block) {
   display: block;
   width: 100%;
   margin-top: 16px;
+  background: #3a3f4b;
+  border-color: #6b7280;
+  color: #ffffff;
 }
