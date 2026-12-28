@@ -1408,3 +1408,14 @@ button.step-blink-fill { animation: button-fill-blink 2s ease-in-out infinite; }
 /* Кнопка «Закрыть» в «Мои заказы» мигает, пока блок открыт (запрос 2026-12). */
 .orders-close-blink { animation: ordersCloseBlink 1s ease-in-out infinite; }
 @keyframes ordersCloseBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+
+/* Профиль открыт: показываем только шапку и блок профиля (панель заказов и остальные блоки скрыты). */
+body.profile-only .app-header ~ *:not(.profile-only-block) {
+  display: none !important;
+}
+.profile-back-btn {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+}
