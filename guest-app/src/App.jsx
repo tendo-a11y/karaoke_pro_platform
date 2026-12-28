@@ -4076,6 +4076,11 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
   // Профиль вынесен наверх, слева от кнопки «Язык» (запрос 2026-10-28): кнопка-квадратик
   // в шапке открывает/закрывает раздел под шапкой.
   const [profileTopOpen, setProfileTopOpen] = useState(false);
+  // Открыт профиль — на экране остаются только профиль и кнопка «Назад» (см. App.css).
+  useEffect(() => {
+    document.body.classList.toggle("profile-only", Boolean(profileTopOpen));
+    return () => document.body.classList.remove("profile-only");
+  }, [profileTopOpen]);
   // Раздел «Профиль» закрывается сам после 5 минут без нажатий и прокрутки
   // (запрос пользователя): если гость печатает в поле — не закрываем.
   useEffect(() => {
@@ -5123,21 +5128,26 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
         <ActivationPanel token={session.token} onActivated={handleActivated} onCancel={() => setProfileLogin(false)} knownTableNo={meInfo.table_no} googleOnly />
       )}
       {showFullUi && activated && profileTopOpen && (
-        <>
+        <div className="profile-only-block">
           <ProfileNamePanel token={session.token} meInfo={meInfo} onNameChanged={refreshMe} onGoogleLogin={() => setProfileLogin(true)} />
           {profileLogin && (
             <ActivationPanel token={session.token} onActivated={handleActivated} onCancel={() => setProfileLogin(false)} knownTableNo={meInfo.table_no} googleOnly />
           )}
-          {/* Групповой стол внутри профиля (запрос 2026-10-28). */}
-          <TableGroupPanel
-            token={session.token}
-            guestId={session.guest_id}
-            hasTable={hasTable}
-            status={meInfo.table_group_status}
-            tableNo={meInfo.table_no}
-            onGroupChanged={refreshMe}
-          />
-        </>
+          {/* Групповой стол внутри профиля (запрос 2026-10-28). Показываем только при включённом одобрении присаживания. */}
+          {meInfo.group_approval_required && (
+            <TableGroupPanel
+              token={session.token}
+              guestId={session.guest_id}
+              hasTable={hasTable}
+              status={meInfo.table_group_status}
+              tableNo={meInfo.table_no}
+              onGroupChanged={refreshMe}
+            />
+          )}
+          <button type="button" className="btn profile-back-btn" onClick={() => setProfileTopOpen(false)}>
+            ← Назад к панели заказов
+          </button>
+        </div>
       )}
 
       {showFullUi && !limitedView && <AddToHomeScreenHint />}<OfflineBanner />
