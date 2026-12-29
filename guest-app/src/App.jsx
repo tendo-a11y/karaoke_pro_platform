@@ -2028,6 +2028,13 @@ function AiSearch({ token, onPick, onScreenshotHelp, extra = null, onExtra, onSu
   useEffect(() => {
     if (!linkFingerOn) { setLinkFingerBox(null); return undefined; }
     const place = () => {
+      // Палец показывает на значок YouTube рядом с «Ссылка»; если его нет — на поле ввода.
+      const badge = document.querySelector('[aria-label="Открыть YouTube"]');
+      if (badge) {
+        const r = badge.getBoundingClientRect();
+        setLinkFingerBox({ left: r.left + r.width / 2, top: r.bottom + 2 });
+        return;
+      }
       const el = linkInputRef.current;
       if (!el) { setLinkFingerBox(null); return; }
       const r = el.getBoundingClientRect();
