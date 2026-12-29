@@ -1861,10 +1861,11 @@ function YoutubeBadge({ onLink = null }) {
     <div
       role="dialog"
       aria-modal="true"
-      onClick={(e) => e.stopPropagation()}
+      onClick={() => setPlateOpen(false)}
       style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}
     >
-      <div style={{ background: "#1d1f25", color: "#fff", border: "2px solid #ffb020", borderRadius: 12, padding: 20, maxWidth: 420, width: "100%" }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ background: "#1d1f25", color: "#fff", border: "2px solid #ffb020", borderRadius: 12, padding: 20, maxWidth: 420, width: "100%", maxHeight: "calc(100dvh - 32px)", overflowY: "auto", WebkitOverflowScrolling: "touch", boxSizing: "border-box", position: "relative" }}>
+        <button type="button" aria-label="Закрыть" onClick={() => setPlateOpen(false)} style={{ position: "absolute", top: 8, right: 10, background: "transparent", border: "none", color: "#9ca3af", fontSize: 22, cursor: "pointer", lineHeight: 1 }}>✕</button>
         <div style={{ fontSize: 16, marginBottom: 14, lineHeight: 1.45 }}>
           Откройте YouTube в браузере (не в приложении). Найдите песню, скопируйте адрес из строки браузера и вставьте его в поле «Вставьте ссылку на песню с YouTube».
         </div>
@@ -1897,6 +1898,9 @@ function YoutubeBadge({ onLink = null }) {
         </label>
         <button type="button" onClick={onFind} style={{ background: "#2e7d32", color: "#fff", border: "none", borderRadius: 8, padding: "10px 16px", fontWeight: 600, width: "100%", fontSize: 16, cursor: "pointer" }}>
           Понял
+        </button>
+        <button type="button" onClick={() => setPlateOpen(false)} style={{ background: "transparent", color: "#9ca3af", border: "1px solid #4b5563", borderRadius: 8, padding: "10px 16px", width: "100%", fontSize: 15, marginTop: 10, cursor: "pointer" }}>
+          Закрыть
         </button>
       </div>
     </div>,
