@@ -1801,7 +1801,7 @@ function PasteFromYoutubeButton({ onPaste }) {
   );
 }
 
-function YoutubeBadge() {
+function YoutubeBadge({ onLink = null }) {
   // Плашка с подсказкой перед YouTube. Галочка "Больше не показывать" запоминается на телефоне:
   // тогда при следующем нажатии сразу открывается YouTube.
   const HIDE_KEY = "kp_youtube_hint_hide";
@@ -1809,6 +1809,8 @@ function YoutubeBadge() {
   // Сначала маленькое окно с двумя кнопками: «Найти в YouTube» и «Как найти».
   const [menuOpen, setMenuOpen] = useState(false);
   const [dontShow, setDontShow] = useState(false);
+  // Ссылка, вставленная прямо в окно «Как найти»: уходит в поиск песни, как обычная вставка.
+  const [linkDraft, setLinkDraft] = useState("");
   const isAndroid = typeof navigator !== "undefined" && /android/i.test(navigator.userAgent || "");
   function isHidden() {
     try { return window.localStorage.getItem(HIDE_KEY) === "1"; } catch { return false; }
@@ -1873,9 +1875,21 @@ function YoutubeBadge() {
           <div style={{ fontSize: 14, color: "#e8eaed", marginBottom: 6 }}>2. Нажмите «Копировать»:</div>
           <img src="/yt/copy.jpg" alt="Окно «Поделиться» со ссылкой и кнопкой «Копировать»" style={{ width: "100%", borderRadius: 8, border: "2px solid #ffb020", marginBottom: 12 }} />
           <div style={{ fontSize: 14, color: "#e8eaed", marginBottom: 6 }}>3. Вставьте скопированную ссылку сюда, в поле:</div>
-          <div style={{ background: "#0f1115", borderRadius: 10, padding: "10px 12px", color: "#9ca3af", fontSize: 14, border: "2px solid #ffb020" }}>
-            🔗 Вставьте ссылку на песню с YouTube
-          </div>
+          <input
+            type="url"
+            value={linkDraft}
+            placeholder="🔗 Вставьте ссылку на песню с YouTube"
+            onChange={(e) => {
+              const v = e.target.value;
+              setLinkDraft(v);
+              if (onLink && /^https?:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\/\S+/i.test(v.trim())) {
+                setPlateOpen(false);
+                setLinkDraft("");
+                onLink(v.trim());
+              }
+            }}
+            style={{ width: "100%", boxSizing: "border-box", background: "#0f1115", borderRadius: 10, padding: "10px 12px", color: "#fff", fontSize: 14, border: "2px solid #ffb020", outline: "none" }}
+          />
         </div>
         <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, marginBottom: 14, cursor: "pointer" }}>
           <input type="checkbox" checked={dontShow} onChange={(e) => setDontShow(e.target.checked)} />
@@ -2166,7 +2180,7 @@ function AiSearch({ token, onPick, onScreenshotHelp, extra = null, onExtra, onSu
             }}
           >
             {m.label}
-            {m.key === "link" ? <YoutubeBadge /> : null}
+            {m.key === "link" ? <YoutubeBadge onLink={(url) => { setText(url); clearTimeout(linkTimer.current); sendLinkToCard(url); }} /> : null}
           </button>
         ))}
         </div>
