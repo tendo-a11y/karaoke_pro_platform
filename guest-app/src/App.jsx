@@ -1868,8 +1868,10 @@ function YoutubeBadge() {
         </div>
         {/* Три шага для «Как найти». */}
         <div style={{ marginBottom: 14 }}>
-          <div style={{ fontSize: 14, color: "#e8eaed", marginBottom: 6 }}>1. Нажмите «Поделиться» под видео.</div>
-          <div style={{ fontSize: 14, color: "#e8eaed", marginBottom: 6 }}>2. Нажмите «Копировать».</div>
+          <div style={{ fontSize: 14, color: "#e8eaed", marginBottom: 6 }}>1. Нажмите «Поделиться» под видео:</div>
+          <img src="/yt/share.jpg" alt="Кнопка «Поделиться» под видео" style={{ width: "100%", borderRadius: 8, border: "2px solid #ffb020", marginBottom: 12 }} />
+          <div style={{ fontSize: 14, color: "#e8eaed", marginBottom: 6 }}>2. Нажмите «Копировать»:</div>
+          <img src="/yt/copy.jpg" alt="Окно «Поделиться» со ссылкой и кнопкой «Копировать»" style={{ width: "100%", borderRadius: 8, border: "2px solid #ffb020", marginBottom: 12 }} />
           <div style={{ fontSize: 14, color: "#e8eaed", marginBottom: 6 }}>3. Вставьте скопированную ссылку сюда, в поле:</div>
           <div style={{ background: "#0f1115", borderRadius: 10, padding: "10px 12px", color: "#9ca3af", fontSize: 14, border: "2px solid #ffb020" }}>
             🔗 Вставьте ссылку на песню с YouTube
