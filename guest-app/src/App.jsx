@@ -6032,7 +6032,9 @@ function WhatsNewBox() {
       return "";
     }
   });
-  if (!items.length || seen >= latest) return null;
+  // Пока не выводим (просьба пользователя): текст сохранён в WHATS_NEW, чтобы включить снова — поставить false.
+  const HIDDEN = true;
+  if (HIDDEN || !items.length || seen >= latest) return null;
   const close = () => {
     try {
       localStorage.setItem("whatsnew_seen", latest);
