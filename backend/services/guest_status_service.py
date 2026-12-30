@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from extensions import db
 from models import GuestStatus
 from services import guest_directory_service
-from services.vdj_service import close_table_orders
+from services.vdj_service import close_guest_orders
 
 
 def _utcnow():
@@ -137,7 +137,8 @@ def close_table(club_id: int, guest_id: int, kj) -> dict:
     detail = guest_directory_service.get_guest_detail(club_id, guest_id)
     table_no = detail.get("table_no")
 
-    closed_orders = close_table_orders(club_id, table_no) if table_no is not None else []
+    # Отклоняем только непроигранные песни ЭТОГО гостя: песни других гостей стола остаются в очереди.
+    closed_orders = close_guest_orders(club_id, guest_id)
 
     status = mark_removed_from_table(club_id, guest_id)
 
