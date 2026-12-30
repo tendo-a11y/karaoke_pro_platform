@@ -670,10 +670,6 @@ function ServiceSelect({ services, value, onChange, disabled, highlight = false,
                 autoFocus
               />
               {linkError ? <div className="service-picker__linkerror">{linkError}</div> : null}
-              {linkFingerOn && linkFingerBox ? createPortal(
-                <div className="guide-finger" style={{ left: linkFingerBox.left, top: linkFingerBox.top }} aria-hidden="true">👆</div>,
-                document.body
-              ) : null}
               <div className="service-picker__linkbuttons">
                 <button type="button" className="service-picker__linkback" onClick={() => { setLinkMode("choose"); setLinkError(null); }}>Назад</button>
               </div>
@@ -2301,9 +2297,6 @@ function AiSearch({ token, onPick, onScreenshotHelp, extra = null, onExtra, onSu
             </button>
             )}
           </form>
-          {linkFingerOn && linkFingerBox ? (
-            <div className="guide-finger" style={{ left: linkFingerBox.left, top: linkFingerBox.top }} aria-hidden="true">👆</div>
-          ) : null}
           {mode === "link" && onKaraokeChange ? (
             <label style={{ display: "flex", alignItems: "center", gap: 8, margin: "6px 0" }}>
               <input ref={karaokeInputRef} type="checkbox" checked={karaokeChecked} onChange={(e) => onKaraokeChange(e.target.checked)} />
