@@ -4188,6 +4188,8 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
     if (!el) { setGuideBox(null); return; }
     const place = () => {
       const r = el.getBoundingClientRect();
+      // Скрытая кнопка имеет нулевой размер: палец в таком случае не показываем (иначе он уходит в угол экрана).
+      if (r.width === 0 && r.height === 0) { setGuideBox(null); return; }
       setGuideBox({ left: r.left + 10, top: r.bottom - 6 });
     };
     el.scrollIntoView({ block: "center", behavior: "smooth" });
