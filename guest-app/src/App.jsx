@@ -1760,6 +1760,16 @@ function isExclusiveCategory(s) {
 // Значок YouTube рядом с кнопкой "Ссылка" (запрос 2026-10-27): красная плашка с белым треугольником.
 // Время, когда гость ушёл в YouTube: по возврату в приложение показываем кнопку вставки.
 let youtubeOpenedAt = 0;
+// После перехода в YouTube: когда гость вернулся в приложение, открываем короткое окно со вставкой ссылки.
+let ytAwaitReturn = false;
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && ytAwaitReturn && Date.now() - youtubeOpenedAt > 1500) {
+      ytAwaitReturn = false;
+      window.dispatchEvent(new Event("kp-yt-return"));
+    }
+  });
+}
 
 // Большая кнопка "Вставить скопированную ссылку": появляется, когда гость вернулся из YouTube.
 function PasteFromYoutubeButton({ onPaste }) {
@@ -1797,7 +1807,7 @@ function PasteFromYoutubeButton({ onPaste }) {
   );
 }
 
-function YoutubeBadge({ onLink = null }) {
+function YoutubeBadge({ onLink = null, karaokeChecked = false, onKaraokeChange = null }) {
   // Плашка с подсказкой перед YouTube. Галочка "Больше не показывать" запоминается на телефоне:
   // тогда при следующем нажатии сразу открывается YouTube.
   const HIDE_KEY = "kp_youtube_hint_hide";
@@ -1807,17 +1817,26 @@ function YoutubeBadge({ onLink = null }) {
   const [dontShow, setDontShow] = useState(false);
   // Ссылка, вставленная прямо в окно «Как найти»: уходит в поиск песни, как обычная вставка.
   const [linkDraft, setLinkDraft] = useState("");
+  // Короткое окно после возврата из YouTube: только поле ссылки, галочка караоке и «Назад».
+  const [shortOpen, setShortOpen] = useState(false);
+  useEffect(() => {
+    const onReturn = () => { setMenuOpen(false); setPlateOpen(false); setShortOpen(true); };
+    window.addEventListener("kp-yt-return", onReturn);
+    return () => window.removeEventListener("kp-yt-return", onReturn);
+  }, []);
   const isAndroid = typeof navigator !== "undefined" && /android/i.test(navigator.userAgent || "");
   function isHidden() {
     try { return window.localStorage.getItem(HIDE_KEY) === "1"; } catch { return false; }
   }
   function openYoutube() {
     youtubeOpenedAt = Date.now();
+    ytAwaitReturn = true;
     setPlateOpen(false);
+    setMenuOpen(false);
     if (isAndroid) {
-      window.location.href = "intent://www.youtube.com/#Intent;scheme=https;package=com.android.chrome;end";
+      window.location.href = "intent://www.youtube.com/results?search_query=#Intent;scheme=https;package=com.android.chrome;end";
     } else {
-      window.open("https://www.youtube.com", "_blank", "noopener,noreferrer");
+      window.open("https://www.youtube.com/results?search_query=", "_blank", "noopener,noreferrer");
     }
   }
   function onBadgeClick(e) {
@@ -1902,6 +1921,37 @@ function YoutubeBadge({ onLink = null }) {
     </div>,
     document.body
   ) : null;
+  const shortPlate = shortOpen ? createPortal(
+    <div role="dialog" aria-modal="true" onClick={() => setShortOpen(false)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ background: "#1d1f25", color: "#fff", border: "2px solid #ffb020", borderRadius: 12, padding: 20, maxWidth: 420, width: "100%", boxSizing: "border-box" }}>
+        <div style={{ fontSize: 16, marginBottom: 12 }}>Вставьте ссылку на песню с YouTube:</div>
+        <input
+          type="url"
+          autoFocus
+          value={linkDraft}
+          placeholder="🔗 Вставьте ссылку на песню с YouTube"
+          onChange={(e) => {
+            const v = e.target.value;
+            setLinkDraft(v);
+            if (onLink && /^https?:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\/\S+/i.test(v.trim())) {
+              setShortOpen(false);
+              setLinkDraft("");
+              onLink(v.trim());
+            }
+          }}
+          style={{ width: "100%", boxSizing: "border-box", background: "#0f1115", borderRadius: 10, padding: "10px 12px", color: "#fff", fontSize: 14, border: "2px solid #ffb020", outline: "none" }}
+        />
+        <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 15, margin: "14px 0", cursor: "pointer" }}>
+          <input type="checkbox" checked={karaokeChecked} onChange={(e) => { if (onKaraokeChange) onKaraokeChange(e.target.checked); }} />
+          Отметьте, если хотите караоке вариант
+        </label>
+        <button type="button" onClick={() => setShortOpen(false)} style={{ background: "transparent", color: "#9ca3af", border: "1px solid #4b5563", borderRadius: 8, padding: "10px 16px", width: "100%", fontSize: 15, cursor: "pointer" }}>
+          Назад
+        </button>
+      </div>
+    </div>,
+    document.body
+  ) : null;
   return (
     <>
       <span
@@ -1918,6 +1968,7 @@ function YoutubeBadge({ onLink = null }) {
       </span>
       {menu}
       {plate}
+      {shortPlate}
     </>
   );
 }
@@ -2187,7 +2238,7 @@ function AiSearch({ token, onPick, onScreenshotHelp, extra = null, onExtra, onSu
             }}
           >
             {m.label}
-            {m.key === "link" ? <YoutubeBadge onLink={(url) => { setText(url); clearTimeout(linkTimer.current); sendLinkToCard(url); }} /> : null}
+            {m.key === "link" ? <YoutubeBadge karaokeChecked={karaokeChecked} onKaraokeChange={onKaraokeChange} onLink={(url) => { setText(url); clearTimeout(linkTimer.current); sendLinkToCard(url); }} /> : null}
           </button>
         ))}
         </div>
