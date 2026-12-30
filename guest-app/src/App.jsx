@@ -5040,9 +5040,6 @@ const showFullUi = guestHasOrdered(); const limitedView = showFullUi && !meInfo?
       {generalChatPopupEl}
 {chatPopupEl}
 {categoryPopupEl}
-      {guideBox && guideTarget ? (
-        <div className="guide-finger" style={{ left: guideBox.left, top: guideBox.top }} aria-hidden="true">👆</div>
-      ) : null}
       {googleGate && (
         <div className="msg-popup-overlay" role="dialog" aria-modal="true">
           <div className="msg-popup">
