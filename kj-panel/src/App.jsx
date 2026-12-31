@@ -5184,6 +5184,7 @@ function TableGroupCard({ token, clubId, tableNo, onBack, onTableNoChanged, auto
           {/* Приоритет песни за столом (2026-10): вся очередь стола по порядку. */}
           <div className="table-queue">
             <h4>Очередь стола</h4>
+            <TableAddSong token={token} tableNo={tableNo} />
             <SkipConsentCheckbox />
             {priorityError && <div className="banner banner--error">{priorityError}</div>}
             {(group.table_orders || []).length === 0 ? (
@@ -6161,7 +6162,6 @@ function OrdersBoard({ token, clubId, socket, onOpenGuest, onOpenTable }) {
                 ⇄ Переместить стол
               </button>
             )}
-            <TableAddSong token={token} tableNo={table.table_no} />
             <div className="table-card__slots">
               {table.slots.map((slot, index) => (
                 <OrdersBoardSlot
