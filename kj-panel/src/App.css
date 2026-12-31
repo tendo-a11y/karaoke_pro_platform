@@ -809,6 +809,10 @@ html { -webkit-text-size-adjust: 100%; }
 img { max-width: 100%; }
 .table-slot__song, .table-slot__artist, .queue-row__song, .queue-row__artist { overflow-wrap: anywhere; }
 .table-card { min-width: 0; }
+/* Поле «Добавить песню» внутри карточки стола: не выходит за её рамку. */
+.table-card .table-card__add { display: flex; flex-direction: column; width: 100%; min-width: 0; box-sizing: border-box; gap: 6px; }
+.table-card .table-card__add input { width: 100%; min-width: 0; box-sizing: border-box; }
+.table-card .table-card__add .btn { width: 100%; box-sizing: border-box; }
 .table-slot__actions { flex-wrap: wrap; }
 
 @media (pointer: coarse) {
