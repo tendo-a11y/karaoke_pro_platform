@@ -6139,7 +6139,6 @@ function OrdersBoard({ token, clubId, socket, onOpenGuest, onOpenTable }) {
           const occupied = table.occupied ?? table.slots.some((slot) => slot != null);
           return (
           <div className="table-card" key={table.table_no}>
-            <TableAddSong token={token} tableNo={table.table_no} />
             <button
               type="button"
               className={
@@ -6162,6 +6161,7 @@ function OrdersBoard({ token, clubId, socket, onOpenGuest, onOpenTable }) {
                 ⇄ Переместить стол
               </button>
             )}
+            <TableAddSong token={token} tableNo={table.table_no} />
             <div className="table-card__slots">
               {table.slots.map((slot, index) => (
                 <OrdersBoardSlot
