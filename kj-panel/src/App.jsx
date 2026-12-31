@@ -5408,8 +5408,8 @@ function TableGroupCard({ token, clubId, tableNo, onBack, onTableNoChanged, auto
           )}
 
           {blockCategories.length > 0 && (
-            <div className="table-category-blocks" style={{ margin: "12px 0", padding: "10px 12px", border: "1px solid #ddd", borderRadius: 8 }}>
-              <div style={{ fontWeight: 600, marginBottom: 6 }}>🚫 Категории, закрытые для гостей этого стола (на сегодня)</div>
+            <details className="table-category-blocks" style={{ margin: "12px 0", padding: "10px 12px", border: "1px solid #ddd", borderRadius: 8 }}>
+              <summary style={{ cursor: "pointer", fontWeight: 600, marginBottom: 6 }}>🚫 Категории, закрытые для гостей этого стола (на сегодня)</summary>
               <div style={{ fontSize: 13, color: "#666", marginBottom: 8 }}>
                 Отмеченные категории гости этого стола не видят и не могут заказать. Ведущий может назначать их сам.
               </div>
@@ -5425,7 +5425,7 @@ function TableGroupCard({ token, clubId, tableNo, onBack, onTableNoChanged, auto
                 </label>
               ))}
               {blockError && <p className="empty-hint" style={{ color: "#b00" }}>{blockError}</p>}
-            </div>
+            </details>
           )}
 
           <div className="table-group-card__actions">
