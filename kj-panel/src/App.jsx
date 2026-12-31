@@ -5771,6 +5771,42 @@ function OrdersBoardSlot({ slot, categories, busy, onAccept, onReject, onComplet
   );
 }
 
+// Поле «Добавить песню» прямо в карточке стола (перенесено с отдельного экрана «Добавить»):
+// песня сразу попадает в заказы этого стола.
+function TableAddSong({ token, tableNo }) {
+  const [songTitle, setSongTitle] = useState("");
+  const [artist, setArtist] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (!songTitle.trim()) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await api.addManualOrder(token, { songTitle: songTitle.trim(), artist: artist.trim(), tableNo });
+      setSongTitle("");
+      setArtist("");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="manual-add-form table-card__add" onSubmit={handleSubmit}>
+      <input type="text" placeholder="Название песни" value={songTitle} onChange={(e) => setSongTitle(e.target.value)} disabled={busy} />
+      <input type="text" placeholder="Исполнитель (необязательно)" value={artist} onChange={(e) => setArtist(e.target.value)} disabled={busy} />
+      <button type="submit" className="btn btn--accent" disabled={busy || !songTitle.trim()}>
+        {busy ? "Добавляем…" : "➕ Добавить песню"}
+      </button>
+      {error && <div className="banner banner--error">{error}</div>}
+    </form>
+  );
+}
+
 function OrdersBoard({ token, clubId, socket, onOpenGuest, onOpenTable }) {
   const [board, setBoard] = useState(null);
   const [categories, setCategories] = useState([]);
@@ -6103,6 +6139,7 @@ function OrdersBoard({ token, clubId, socket, onOpenGuest, onOpenTable }) {
           const occupied = table.occupied ?? table.slots.some((slot) => slot != null);
           return (
           <div className="table-card" key={table.table_no}>
+            <TableAddSong token={token} tableNo={table.table_no} />
             <button
               type="button"
               className={
@@ -6347,7 +6384,6 @@ const HELP_GROUPS = [
     label: "🧾 Панель KJ",
     subs: [
       { key: "orders", label: "← Заказы", sections: ["Заказы (доска по столам)", "Очередь стола и чеки"] },
-      { key: "add", label: "➕ Добавить", sections: ["Добавить песню"] },
       { key: "msg", label: "✉️ Сообщения", sections: ["Сообщения"] },
       {
         key: "settings",
